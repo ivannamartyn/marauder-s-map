@@ -10,7 +10,7 @@
       --parchment-light: #f5e6c4;
       --parchment-mid: #e4c992;
       --ink: #2b1a0e;
-      --ink-faint: rgba(43, 26, 14, 0.62);
+      --ink-faint: rgba(43, 26, 14, 0.65);
       --gryffindor: #9e2a2b;
       --slytherin: #1e6f50;
       --ravenclaw: #1d4e89;
@@ -103,20 +103,30 @@
     button, select, input { font-family: inherit; }
 
     .btn {
-      background: linear-gradient(180deg, #e7c886, #c69a45);
+      background: linear-gradient(180deg, #ebd094, #c99d46);
       color: #231509;
-      border: 1px solid #7a5222;
+      border: 1.5px solid #6f491b;
       padding: 7px 14px;
       border-radius: 8px;
       font-weight: bold;
       cursor: pointer;
     }
 
-    .btn:hover { filter: brightness(1.06); }
+    .btn:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Висококонтрастна кнопка «Привид маршруту» */
+    .btn.ghost-btn {
+      background: #fff8e7;
+      color: #1f1208;
+      border: 1.5px solid #4a2e16;
+    }
+    .btn.ghost-btn:hover:not(:disabled) { background: #f3e2bc; }
+
     .btn.secondary {
-      background: rgba(243, 227, 190, 0.14);
+      background: rgba(243, 227, 190, 0.16);
       color: #f6e7c6;
-      border-color: rgba(218, 178, 99, 0.45);
+      border-color: rgba(218, 178, 99, 0.5);
     }
     .btn.active { outline: 2px solid #ffd166; }
 
@@ -191,7 +201,7 @@
     #step-tooltip {
       position: absolute;
       display: none;
-      max-width: 260px;
+      max-width: 265px;
       background: #231509;
       color: #f8ebd0;
       border: 1.5px solid #e2bc72;
@@ -214,7 +224,7 @@
     .map-sub-ink { font-size: 9.5px; font-style: italic; fill: var(--ink-faint); text-anchor: middle; pointer-events: none; }
 
     .card {
-      background: rgba(255, 250, 236, 0.72);
+      background: rgba(255, 250, 236, 0.76);
       border: 1px solid rgba(92, 67, 44, 0.28);
       border-radius: 10px;
       padding: 12px;
@@ -234,10 +244,33 @@
       width: 100%;
       padding: 7px 9px;
       border-radius: 8px;
-      border: 1px solid rgba(92, 67, 44, 0.4);
+      border: 1px solid rgba(92, 67, 44, 0.45);
       background: #fffdf8;
       color: var(--ink);
     }
+
+    .save-feedback {
+      font-size: 0.8rem;
+      margin-top: 4px;
+      font-weight: bold;
+      color: #1e6f50;
+      min-height: 18px;
+    }
+
+    .saved-answers-box {
+      margin-top: 6px;
+      background: rgba(255, 253, 247, 0.9);
+      border: 1px solid rgba(92, 67, 44, 0.25);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+
+    .saved-answer-row {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(92, 67, 44, 0.16);
+    }
+    .saved-answer-row:last-child { border-bottom: none; }
 
     .step-chips {
       display: flex;
@@ -247,7 +280,7 @@
     }
 
     .step-chip {
-      border: 1px solid #7a5222;
+      border: 1px solid #6f491b;
       background: #fffdf7;
       color: var(--ink);
       border-radius: 999px;
@@ -345,8 +378,8 @@
       <div class="map-panel">
         <div class="controls-bar">
           <div>
-            <button class="btn" id="replay-btn" type="button">▶ Програти сліди</button>
-            <button class="btn secondary" id="record-toggle-btn" type="button">👣 Пройти маршрут</button>
+            <button class="btn" id="replay-btn" type="button">👣 Програти сліди</button>
+            <button class="btn secondary" id="record-toggle-btn" type="button">Пройти маршрут</button>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;">
             <span>Хроніка доби:</span>
@@ -456,20 +489,19 @@
             </g>
 
             <g style="cursor:pointer;" onclick="triggerEasterEgg()">
-              <ellipse cx="318" cy="392" rx="4" ry="7" transform="rotate(-25 318 392)" fill="#4a2e16" />
-              <ellipse cx="328" cy="402" rx="4" ry="7" transform="rotate(-15 328 402)" fill="#4a2e16" />
+              <ellipse cx="318" cy="392" rx="3.2" ry="6" transform="rotate(-25 318 392)" fill="#3b2310" />
+              <ellipse cx="328" cy="402" rx="3.2" ry="6" transform="rotate(-15 328 402)" fill="#3b2310" />
             </g>
 
             <g id="echo-layer"></g>
             <g id="footprints-layer"></g>
             <g id="step-pins-layer"></g>
-            <g id="walkers-layer"></g>
           </svg>
         </div>
 
         <div id="location-info" class="card" style="margin-top:12px;margin-bottom:0;">
           <h3>Оберіть локацію на карті</h3>
-          <p style="margin:0;font-size:0.9rem;">Натисніть на будь-яку частину замку, щоб дізнатися завдання та цікавинки. Наведіть курсор на точку кроку на карті, щоб прочитати відповідь учасника.</p>
+          <p style="margin:0;font-size:0.9rem;">Натисніть на будь-яку частину замку, щоб дізнатися завдання та цікавинки. Наведіть курсор на пронумерований маркер кроку на карті, щоб прочитати відповідь учасника.</p>
         </div>
       </div>
 
@@ -477,12 +509,13 @@
         <div class="card">
           <h3>👣 Новий маршрут</h3>
           <div class="field">
-            <label>Обрані точки маршруту (натисніть на локацію, щоб заповнити відповідь):</label>
+            <label>Обрані точки маршруту (натисніть на чіп, щоб переглянути/змінити відповідь):</label>
             <div id="route-preview" style="font-size:0.86rem;padding:6px 8px;background:#fffdf8;border-radius:8px;border:1px solid rgba(92,67,44,0.3);">Ще не обрано точок</div>
             <div id="route-step-chips" class="step-chips"></div>
           </div>
+
           <div class="field">
-            <label for="task-type">Активність (автоматично підставляється з обраної локації):</label>
+            <label for="task-type">Активність (автоматично з обраної локації):</label>
             <select id="task-type">
               <option value="meeting_mood">Велика зала: настрій дня</option>
               <option value="library_scroll">Бібліотека: корисна знахідка</option>
@@ -492,17 +525,25 @@
               <option value="room_mood">Виручай-кімната: ідея або пауза</option>
             </select>
           </div>
+
           <div class="field">
-            <label for="trail-note">Відповідь до завдання / Нотатка / Інгредієнти (для поточної локації):</label>
-            <input type="text" id="trail-note" maxlength="200" placeholder="Напишіть відповідь для вибраної локації..." />
+            <label for="trail-note">Відповідь до завдання / Нотатка / Інгредієнти:</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="trail-note" maxlength="200" placeholder="Напишіть відповідь для поточної локації..." />
+              <button class="btn ghost-btn" id="save-step-note-btn" type="button" style="white-space:nowrap;">Зберегти</button>
+            </div>
+            <div id="step-save-feedback" class="save-feedback"></div>
+            <div id="saved-answers-summary" class="saved-answers-box" style="display:none;"></div>
           </div>
+
           <div class="field" style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="cloak-toggle" />
             <label for="cloak-toggle" style="margin:0;">Під мантією-невидимкою</label>
           </div>
+
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn" id="submit-trail-btn" type="button">Завершити маршрут</button>
-            <button class="btn secondary" id="ghost-race-btn" type="button">👻 Привид маршруту</button>
+            <button class="btn ghost-btn" id="ghost-race-btn" type="button">👻 Привид маршруту</button>
           </div>
           <div id="status-msg" class="status-msg" style="margin-top:8px;"></div>
         </div>
@@ -557,10 +598,12 @@
       trails: [],
       totals: { gryffindor: 0, slytherin: 0, ravenclaw: 0, hufflepuff: 0 },
       isRecording: false,
+      isSubmitting: false,
       draftRoute: [],
       activeStepIdx: -1,
       recordStartTime: 0,
-      houseFilter: null
+      houseFilter: null,
+      playbackTimers: []
     };
 
     function normalizePhrase(str) {
@@ -659,6 +702,23 @@
       document.getElementById('status-msg').textContent = msg;
     }
 
+    function commitCurrentStepNote(showFeedback) {
+      if (state.activeStepIdx < 0 || !state.draftRoute[state.activeStepIdx]) return;
+      const step = state.draftRoute[state.activeStepIdx];
+      const val = document.getElementById('trail-note').value.trim();
+      step.note = val;
+      const locName = NODES[step.node] ? NODES[step.node].name : step.node;
+      const fb = document.getElementById('step-save-feedback');
+      if (val) {
+        fb.textContent = showFeedback
+          ? `✓ Збережено для «${locName}»: «${val}»`
+          : `✓ Автозбережено для «${locName}»`;
+      } else {
+        fb.textContent = `Оберіть або введіть відповідь для «${locName}»`;
+      }
+      renderDraftRoute();
+    }
+
     function selectDraftStep(idx) {
       if (idx < 0 || idx >= state.draftRoute.length) return;
       state.activeStepIdx = idx;
@@ -669,14 +729,23 @@
       }
       document.getElementById('trail-note').value = step.note || '';
       document.getElementById('trail-note').focus();
+      const locName = nodeInfo ? nodeInfo.name : step.node;
+      document.getElementById('step-save-feedback').textContent = step.note
+        ? `✓ Збережено для «${locName}»: «${step.note}»`
+        : `Введіть відповідь для локації «${locName}»`;
       renderDraftRoute();
     }
 
-    document.getElementById('trail-note').addEventListener('input', (e) => {
-      if (state.activeStepIdx >= 0 && state.draftRoute[state.activeStepIdx]) {
-        state.draftRoute[state.activeStepIdx].note = e.target.value;
-        renderDraftRoute();
+    document.getElementById('save-step-note-btn').addEventListener('click', () => {
+      if (state.activeStepIdx < 0) {
+        document.getElementById('step-save-feedback').textContent = 'Спочатку натисніть «Пройти маршрут» і оберіть локацію на карті.';
+        return;
       }
+      commitCurrentStepNote(true);
+    });
+
+    document.getElementById('trail-note').addEventListener('input', () => {
+      commitCurrentStepNote(false);
     });
 
     document.getElementById('task-type').addEventListener('change', (e) => {
@@ -684,6 +753,7 @@
       if (!matched) return;
       const [nodeId] = matched;
       if (state.isRecording) {
+        commitCurrentStepNote(false);
         const existingIdx = state.draftRoute.findIndex(s => s.node === nodeId);
         if (existingIdx >= 0) {
           selectDraftStep(existingIdx);
@@ -710,9 +780,7 @@
       }
 
       if (state.isRecording) {
-        if (state.activeStepIdx >= 0 && state.draftRoute[state.activeStepIdx]) {
-          state.draftRoute[state.activeStepIdx].note = document.getElementById('trail-note').value;
-        }
+        commitCurrentStepNote(false);
         const elapsed = state.draftRoute.length === 0 ? 0 : (Date.now() - state.recordStartTime);
         if (state.draftRoute.length === 0) state.recordStartTime = Date.now();
         state.draftRoute.push({ node: nodeId, t: elapsed, note: '' });
@@ -723,11 +791,16 @@
     function renderDraftRoute() {
       const el = document.getElementById('route-preview');
       const chipsEl = document.getElementById('route-step-chips');
+      const summaryBox = document.getElementById('saved-answers-summary');
+
       if (!state.draftRoute.length) {
         el.textContent = 'Ще не обрано точок';
         chipsEl.innerHTML = '';
+        summaryBox.style.display = 'none';
+        summaryBox.innerHTML = '';
         return;
       }
+
       el.textContent = state.draftRoute
         .map(s => (NODES[s.node] ? NODES[s.node].name : s.node))
         .join(' → ');
@@ -735,8 +808,17 @@
       chipsEl.innerHTML = state.draftRoute
         .map((s, i) => {
           const nName = NODES[s.node] ? NODES[s.node].name : s.node;
-          const hasNote = s.note && s.note.trim().length > 0;
-          return `<button type="button" class="step-chip ${i === state.activeStepIdx ? 'active' : ''}" onclick="selectDraftStep(${i})">${i + 1}. ${nName}${hasNote ? ' ✍️' : ''}</button>`;
+          const hasNote = Boolean(s.note && s.note.trim());
+          return `<button type="button" class="step-chip ${i === state.activeStepIdx ? 'active' : ''}" onclick="selectDraftStep(${i})">${i + 1}. ${nName}${hasNote ? ' ✓' : ''}</button>`;
+        })
+        .join('');
+
+      summaryBox.style.display = 'block';
+      summaryBox.innerHTML = '<b>Збережені відповіді по локаціях:</b>' + state.draftRoute
+        .map((s, i) => {
+          const nName = NODES[s.node] ? NODES[s.node].name : s.node;
+          const ans = s.note && s.note.trim() ? escapeHtml(s.note.trim()) : '<span style="opacity:0.6">не заповнено</span>';
+          return `<div class="saved-answer-row">${i + 1}. <b>${escapeHtml(nName)}:</b> ${ans}</div>`;
         })
         .join('');
     }
@@ -748,8 +830,9 @@
         state.activeStepIdx = -1;
         state.recordStartTime = Date.now();
         document.getElementById('trail-note').value = '';
+        document.getElementById('step-save-feedback').textContent = '';
         renderDraftRoute();
-        setStatus('Клікайте по локаціях на карті: кожна точка підставить завдання та збереже вашу відповідь.');
+        setStatus('Клікайте по локаціях на карті, пишіть відповідь і завершіть маршрут.');
       } else {
         setStatus('Запис зупинено.');
       }
@@ -767,11 +850,13 @@
       state.activeStepIdx = -1;
       state.recordStartTime = Date.now();
       renderDraftRoute();
-      animateSingleTrail(sample, 0.65);
-      setStatus('Привид маршруту рухається — спробуйте повторити шлях!');
+      animateFootstepsTrail(sample, 0.75);
+      setStatus('Привид маршруту крокує замком — спробуйте повторити шлях!');
     });
 
     document.getElementById('submit-trail-btn').addEventListener('click', async () => {
+      if (state.isSubmitting) return;
+
       if (!state.idToken) {
         setStatus('Увійдіть через корпоративний Google.');
         return;
@@ -780,51 +865,62 @@
         setStatus('Оберіть принаймні одну точку маршруту.');
         return;
       }
-      if (state.activeStepIdx >= 0 && state.draftRoute[state.activeStepIdx]) {
-        state.draftRoute[state.activeStepIdx].note = document.getElementById('trail-note').value.trim();
-      }
 
-      const cleanRoute = state.draftRoute.map(s => ({
-        node: s.node,
-        t: s.t || 0,
-        note: String(s.note || '').trim().slice(0, 200)
-      }));
+      commitCurrentStepNote(false);
 
-      const combinedNote = cleanRoute
-        .filter(s => s.note)
-        .map(s => `${NODES[s.node] ? NODES[s.node].name : s.node}: ${s.note}`)
-        .join(' | ')
-        .slice(0, 220);
+      const submitBtn = document.getElementById('submit-trail-btn');
+      state.isSubmitting = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Надсилаємо...';
 
-      const taskType = document.getElementById('task-type').value;
-      const cloak = document.getElementById('cloak-toggle').checked;
-      const house = document.getElementById('user-house-select').value;
-      const bonusPotion = taskType === 'potion_brew' && /кава/i.test(combinedNote) && /баг/i.test(combinedNote);
+      try {
+        const cleanRoute = state.draftRoute.map(s => ({
+          node: s.node,
+          t: s.t || 0,
+          note: String(s.note || '').trim().slice(0, 200)
+        }));
 
-      const res = await postToScript({
-        action: 'submit_trail',
-        idToken: state.idToken,
-        house,
-        route: cleanRoute,
-        startNode: cleanRoute[0].node,
-        endNode: cleanRoute[cleanRoute.length - 1].node,
-        taskType,
-        note: combinedNote,
-        cloak,
-        bonusPotion
-      });
+        const combinedNote = cleanRoute
+          .filter(s => s.note)
+          .map(s => `${NODES[s.node] ? NODES[s.node].name : s.node}: ${s.note}`)
+          .join(' | ')
+          .slice(0, 220);
 
-      if (res.ok) {
-        state.isRecording = false;
-        state.draftRoute = [];
-        state.activeStepIdx = -1;
-        document.getElementById('trail-note').value = '';
-        renderDraftRoute();
-        document.getElementById('record-toggle-btn').classList.remove('active');
-        setStatus(`Збережено! Бали: +${res.pointsAwarded} (балових маршрутів сьогодні залишилось: ${res.dailyBonusTripsLeft}).`);
-        await loadMapData();
-      } else {
-        setStatus('Помилка: ' + (res.error || 'не вдалося зберегти'));
+        const taskType = document.getElementById('task-type').value;
+        const cloak = document.getElementById('cloak-toggle').checked;
+        const house = document.getElementById('user-house-select').value;
+        const bonusPotion = taskType === 'potion_brew' && /кава/i.test(combinedNote) && /баг/i.test(combinedNote);
+
+        const res = await postToScript({
+          action: 'submit_trail',
+          idToken: state.idToken,
+          house,
+          route: cleanRoute,
+          startNode: cleanRoute[0].node,
+          endNode: cleanRoute[cleanRoute.length - 1].node,
+          taskType,
+          note: combinedNote,
+          cloak,
+          bonusPotion
+        });
+
+        if (res.ok) {
+          state.isRecording = false;
+          state.draftRoute = [];
+          state.activeStepIdx = -1;
+          document.getElementById('trail-note').value = '';
+          document.getElementById('step-save-feedback').textContent = '';
+          renderDraftRoute();
+          document.getElementById('record-toggle-btn').classList.remove('active');
+          setStatus(`Маршрут зафіксовано! Бали: +${res.pointsAwarded} (балових маршрутів сьогодні залишилось: ${res.dailyBonusTripsLeft}).`);
+          await loadMapData();
+        } else {
+          setStatus('Помилка: ' + (res.error || 'не вдалося зберегти'));
+        }
+      } finally {
+        state.isSubmitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Завершити маршрут';
       }
     });
 
@@ -955,7 +1051,7 @@
       `;
       tip.style.display = 'block';
 
-      const left = Math.min(frame.width - 270, Math.max(8, clientX - frame.left + 12));
+      const left = Math.min(frame.width - 275, Math.max(8, clientX - frame.left + 12));
       const top = Math.min(frame.height - 95, Math.max(8, clientY - frame.top - 12));
       tip.style.left = left + 'px';
       tip.style.top = top + 'px';
@@ -972,9 +1068,9 @@
       const houseLabel = HOUSE_LABELS[trail.house] || trail.house;
       const stepNote = stepObj.note || trail.note || '';
 
-      const angle = (idx * 1.1) % (Math.PI * 2);
-      const ox = x + Math.cos(angle) * 14;
-      const oy = y + Math.sin(angle) * 14;
+      const angle = (idx * 1.15) % (Math.PI * 2);
+      const ox = x + Math.cos(angle) * 16;
+      const oy = y + Math.sin(angle) * 16;
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('class', 'step-pin');
@@ -982,7 +1078,7 @@
       const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       c.setAttribute('cx', ox.toFixed(1));
       c.setAttribute('cy', oy.toFixed(1));
-      c.setAttribute('r', '6.5');
+      c.setAttribute('r', '7');
       c.setAttribute('fill', color);
       c.setAttribute('stroke', '#fffdf8');
       c.setAttribute('stroke-width', '1.8');
@@ -1006,97 +1102,123 @@
       pinsLayer.appendChild(g);
     }
 
-    function dropFootprint(x, y, angleDeg, color, opacity = 0.7) {
+    // Малює один відбиток черевика/стопи (носок + підбор) у заданій точці та напрямку
+    function drawShoePrint(x, y, headingDeg, sideOffset, color, opacity) {
       const layer = document.getElementById('footprints-layer');
-      const stepEl = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-      stepEl.setAttribute('cx', x.toFixed(1));
-      stepEl.setAttribute('cy', y.toFixed(1));
-      stepEl.setAttribute('rx', '2.5');
-      stepEl.setAttribute('ry', '4.8');
-      stepEl.setAttribute('fill', color);
-      stepEl.setAttribute('opacity', opacity);
-      stepEl.setAttribute('transform', `rotate(${angleDeg.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})`);
-      layer.appendChild(stepEl);
-      if (layer.children.length > 140) {
+      const rad = (headingDeg * Math.PI) / 180;
+      const perpX = -Math.sin(rad) * sideOffset;
+      const perpY = Math.cos(rad) * sideOffset;
+      const px = x + perpX;
+      const py = y + perpY;
+
+      const shoeG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      shoeG.setAttribute('transform', `translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${headingDeg.toFixed(1)})`);
+      shoeG.setAttribute('opacity', String(opacity));
+
+      // Передній відбиток стопи / носка
+      const fore = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      fore.setAttribute('cx', '0');
+      fore.setAttribute('cy', '-2.5');
+      fore.setAttribute('rx', '2.3');
+      fore.setAttribute('ry', '3.6');
+      fore.setAttribute('fill', color);
+
+      // Підбор / п’ятка трохи позаду
+      const heel = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+      heel.setAttribute('cx', '0');
+      heel.setAttribute('cy', '3.2');
+      heel.setAttribute('rx', '1.8');
+      heel.setAttribute('ry', '1.9');
+      heel.setAttribute('fill', color);
+
+      shoeG.appendChild(fore);
+      shoeG.appendChild(heel);
+      layer.appendChild(shoeG);
+
+      // Плавне згасання чорнил старих кроків
+      const fadeTimer = setTimeout(() => {
+        shoeG.setAttribute('opacity', String(Math.max(0.14, opacity * 0.35)));
+      }, 3600);
+      state.playbackTimers.push(fadeTimer);
+
+      while (layer.children.length > 160) {
         layer.removeChild(layer.firstChild);
       }
     }
 
-    function animateSingleTrail(trail, speedFactor = 1) {
-      const walkersLayer = document.getElementById('walkers-layer');
+    // Динамічне відтворення кроків (ритмічні кроки лівою/правою ногою між вузлами)
+    function animateFootstepsTrail(trail, speedFactor = 1) {
       const route = (trail.route && trail.route.length)
         ? trail.route.filter(r => NODES[r.node])
         : (NODES[trail.startNode] ? [{ node: trail.startNode, t: 0, note: trail.note || '' }] : []);
       if (!route.length) return;
 
       const color = HOUSE_COLORS[trail.house] || '#2b1a0e';
-      const labelText = trail.cloak ? '🧥' : (trail.name.split(' ')[0] || '👣');
-
-      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      dot.setAttribute('r', '6.5');
-      dot.setAttribute('fill', color);
-      dot.setAttribute('stroke', '#fffdf8');
-      dot.setAttribute('stroke-width', '2');
-
-      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      txt.setAttribute('y', '-10');
-      txt.setAttribute('text-anchor', 'middle');
-      txt.setAttribute('font-size', '11');
-      txt.setAttribute('font-weight', 'bold');
-      txt.setAttribute('fill', '#2b1a0e');
-      txt.textContent = labelText;
-
-      g.appendChild(dot);
-      g.appendChild(txt);
-      walkersLayer.appendChild(g);
 
       route.forEach((stepObj, idx) => {
         const n = NODES[stepObj.node];
         registerStepPin(n.x, n.y, idx, trail, stepObj, color);
       });
 
-      const duration = Math.max(2200, (route.length - 1) * 1400) / speedFactor;
-      const startPerf = performance.now();
-      let lastStepTime = 0;
-      let sideToggle = 1;
-
-      function step(now) {
-        const progress = Math.min(1, (now - startPerf) / duration);
-        const scaled = progress * Math.max(1, route.length - 1);
-        const idx = Math.min(route.length - 2, Math.floor(scaled));
-        const localT = route.length === 1 ? 1 : (scaled - idx);
-
-        const a = NODES[route[idx].node];
-        const b = route.length === 1 ? a : NODES[route[idx + 1].node];
-        const x = a.x + (b.x - a.x) * localT;
-        const y = a.y + (b.y - a.y) * localT;
-        const angleDeg = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90;
-
-        g.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
-
-        if (now - lastStepTime > 260) {
-          lastStepTime = now;
-          dropFootprint(x + sideToggle * 3, y, angleDeg, color, 0.65);
-          sideToggle *= -1;
-        }
-
-        if (progress < 1) {
-          requestAnimationFrame(step);
-        } else {
-          dot.setAttribute('opacity', '0.5');
-          txt.setAttribute('opacity', '0.6');
-        }
+      if (route.length === 1) {
+        const n = NODES[route[0].node];
+        drawShoePrint(n.x - 4, n.y, 0, 0, color, 0.85);
+        drawShoePrint(n.x + 4, n.y - 5, 0, 0, color, 0.85);
+        return;
       }
-      requestAnimationFrame(step);
+
+      // Формуємо дискретні кроки вздовж сегментів маршруту з природним ритмом ходьби
+      let accumulatedDelay = 0;
+      let stepSide = 1;
+
+      for (let i = 0; i < route.length - 1; i++) {
+        const a = NODES[route[i].node];
+        const b = NODES[route[i + 1].node];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const headingDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+
+        // Довжина одного кроку ~22 px
+        const numSteps = Math.max(4, Math.min(18, Math.round(dist / 22)));
+        const stepIntervalMs = (290 / speedFactor);
+
+        for (let s = 0; s <= numSteps; s++) {
+          const frac = s / numSteps;
+          // Легке «виляння» ходи при кожному кроці
+          const jitter = Math.sin(s * 1.4) * 1.5;
+          const x = a.x + dx * frac + jitter;
+          const y = a.y + dy * frac;
+          const sideOffset = stepSide * 3.6;
+          const currentSide = stepSide;
+          stepSide *= -1;
+
+          const timer = setTimeout(() => {
+            drawShoePrint(x, y, headingDeg + (currentSide * 4), sideOffset, color, 0.88);
+          }, accumulatedDelay);
+
+          state.playbackTimers.push(timer);
+          accumulatedDelay += stepIntervalMs;
+        }
+
+        // Коротка пауза на зупинці в наступній локації
+        accumulatedDelay += (350 / speedFactor);
+      }
+    }
+
+    function clearPlaybackTimers() {
+      state.playbackTimers.forEach(id => clearTimeout(id));
+      state.playbackTimers = [];
     }
 
     function playTrailsAnimation(trails) {
-      document.getElementById('walkers-layer').innerHTML = '';
+      clearPlaybackTimers();
+      document.getElementById('footprints-layer').innerHTML = '';
       document.getElementById('step-pins-layer').innerHTML = '';
       hideStepTooltip();
-      trails.slice(-8).forEach((tr, i) => {
-        setTimeout(() => animateSingleTrail(tr, 1), i * 450);
+      trails.slice(-6).forEach((tr, i) => {
+        const t = setTimeout(() => animateFootstepsTrail(tr, 1), i * 900);
+        state.playbackTimers.push(t);
       });
     }
 
