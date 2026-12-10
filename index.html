@@ -9,9 +9,8 @@
     :root {
       --parchment-light: #f5e6c4;
       --parchment-mid: #e4c992;
-      --parchment-edge: #c7a363;
       --ink: #2b1a0e;
-      --ink-faint: rgba(43, 26, 14, 0.58);
+      --ink-faint: rgba(43, 26, 14, 0.62);
       --gryffindor: #9e2a2b;
       --slytherin: #1e6f50;
       --ravenclaw: #1d4e89;
@@ -28,7 +27,6 @@
       min-height: 100vh;
     }
 
-    /* Завіса пароля перед відкриттям карти */
     #lock-screen {
       position: fixed;
       inset: 0;
@@ -53,18 +51,8 @@
       text-align: center;
     }
 
-    .lock-parchment h1 {
-      margin: 0 0 8px;
-      font-size: 1.5rem;
-      letter-spacing: 0.6px;
-    }
-
-    .lock-parchment p {
-      margin: 0 0 16px;
-      font-size: 0.94rem;
-      color: var(--ink-faint);
-      font-style: italic;
-    }
+    .lock-parchment h1 { margin: 0 0 8px; font-size: 1.5rem; letter-spacing: 0.6px; }
+    .lock-parchment p { margin: 0 0 16px; font-size: 0.94rem; color: var(--ink-faint); font-style: italic; }
 
     .lock-parchment input {
       width: 100%;
@@ -77,17 +65,9 @@
       margin-bottom: 12px;
     }
 
-    .lock-error {
-      min-height: 20px;
-      color: #8c1d18;
-      font-weight: bold;
-      font-size: 0.88rem;
-      margin-top: 8px;
-    }
+    .lock-error { min-height: 20px; color: #8c1d18; font-weight: bold; font-size: 0.88rem; margin-top: 8px; }
 
-    #app-content {
-      display: none;
-    }
+    #app-content { display: none; }
 
     .topbar {
       display: flex;
@@ -104,19 +84,8 @@
       z-index: 20;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 1.15rem;
-    }
-
-    .auth-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; }
+    .auth-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .user-chip {
       display: inline-flex;
@@ -129,12 +98,7 @@
       font-size: 0.9rem;
     }
 
-    .user-chip img {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      object-fit: cover;
-    }
+    .user-chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
 
     button, select, input { font-family: inherit; }
 
@@ -215,36 +179,39 @@
     }
 
     .map-frame {
+      position: relative;
       border-radius: 10px;
       overflow: hidden;
       border: 2px solid #6b471d;
       box-shadow: inset 0 0 36px rgba(92, 58, 22, 0.35);
     }
 
-    svg#hogwarts-map {
-      width: 100%;
-      height: auto;
-      display: block;
+    svg#hogwarts-map { width: 100%; height: auto; display: block; }
+
+    #step-tooltip {
+      position: absolute;
+      display: none;
+      max-width: 260px;
+      background: #231509;
+      color: #f8ebd0;
+      border: 1.5px solid #e2bc72;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      z-index: 30;
     }
+
+    .step-pin { cursor: pointer; }
+    .step-pin:hover circle { r: 9; }
 
     .landmark { cursor: pointer; }
     .landmark:hover .hit-zone { opacity: 0.22; }
 
-    .map-title-ink {
-      font-size: 13px;
-      font-weight: bold;
-      fill: var(--ink);
-      text-anchor: middle;
-      pointer-events: none;
-    }
-
-    .map-sub-ink {
-      font-size: 9.5px;
-      font-style: italic;
-      fill: var(--ink-faint);
-      text-anchor: middle;
-      pointer-events: none;
-    }
+    .map-title-ink { font-size: 13px; font-weight: bold; fill: var(--ink); text-anchor: middle; pointer-events: none; }
+    .map-sub-ink { font-size: 9.5px; font-style: italic; fill: var(--ink-faint); text-anchor: middle; pointer-events: none; }
 
     .card {
       background: rgba(255, 250, 236, 0.72);
@@ -272,6 +239,28 @@
       color: var(--ink);
     }
 
+    .step-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .step-chip {
+      border: 1px solid #7a5222;
+      background: #fffdf7;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .step-chip.active {
+      background: #e7c886;
+      font-weight: bold;
+    }
+
     .trail-item {
       padding: 8px 10px;
       border-radius: 8px;
@@ -281,11 +270,7 @@
       font-size: 0.87rem;
     }
 
-    .trail-item.echo {
-      border-left-color: #9b2226;
-      background: #fff5f2;
-    }
-
+    .trail-item.echo { border-left-color: #9b2226; background: #fff5f2; }
     .pill {
       display: inline-block;
       padding: 1px 7px;
@@ -299,9 +284,8 @@
   </style>
 </head>
 <body>
-  <!-- Екран блокування карти до введення фрази-паролю -->
   <div id="lock-screen">
-    <form class="lock-parchment" id="unlock-form">
+    <form class="lock-parchment" id="unlock-form" onsubmit="return tryUnlockMap(event)">
       <h1>📜 Карта Мародерів</h1>
       <p>«Панове Місяць, Хвосторіг, Бродяга та Рогач не відкриють пергамент, доки не пролунає таємна фраза...»</p>
       <input
@@ -375,8 +359,9 @@
           </div>
         </div>
 
-        <div class="map-frame">
-          <!-- Картографічна ілюстрація замку з баштами, сходами, мостами та штрихуванням -->
+        <div class="map-frame" id="map-frame">
+          <div id="step-tooltip"></div>
+
           <svg id="hogwarts-map" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <radialGradient id="vellumGrad" cx="50%" cy="45%" r="65%">
@@ -389,25 +374,20 @@
               </pattern>
             </defs>
 
-            <!-- Фон пергаменту й декоративна картографічна рамка -->
             <rect x="0" y="0" width="900" height="560" fill="url(#vellumGrad)" />
             <rect x="14" y="14" width="872" height="532" fill="none" stroke="#4a2e16" stroke-width="2" />
             <rect x="20" y="20" width="860" height="520" fill="none" stroke="#7a5222" stroke-width="1" stroke-dasharray="6 4" />
 
-            <!-- Рельєф пагорбів та підземні склепіння -->
             <path d="M 30 465 Q 220 420 450 475 T 870 450 L 870 532 L 30 532 Z" fill="url(#hatchPattern)" />
             <path d="M 90 365 C 140 340, 220 345, 265 385 C 300 415, 270 465, 200 470 C 125 475, 65 420, 90 365 Z"
                   fill="rgba(74, 46, 22, 0.08)" stroke="#5c3d1e" stroke-width="1.2" />
 
-            <!-- Центральний замок: стіни, контрфорси та гострі вежі -->
             <path d="M 330 210 L 365 135 L 400 210 L 435 120 L 470 210 L 505 140 L 540 210 L 540 325 L 330 325 Z"
                   fill="rgba(255, 248, 228, 0.45)" stroke="#3b2310" stroke-width="1.8" />
-            <!-- Шпилі веж -->
             <path d="M 353 135 L 365 88 L 377 135 Z" fill="#d9b779" stroke="#3b2310" stroke-width="1.5" />
             <path d="M 421 120 L 435 64 L 449 120 Z" fill="#d9b779" stroke="#3b2310" stroke-width="1.5" />
             <path d="M 493 140 L 505 94 L 517 140 Z" fill="#d9b779" stroke="#3b2310" stroke-width="1.5" />
 
-            <!-- Великі кручені сходи між рівнями -->
             <path d="M 275 185 C 310 185, 310 235, 275 235 C 315 235, 315 285, 275 285"
                   fill="none" stroke="#4a2e16" stroke-width="2" />
             <line x1="275" y1="197" x2="298" y2="197" stroke="#4a2e16" stroke-width="1.2" />
@@ -416,13 +396,11 @@
             <line x1="275" y1="248" x2="298" y2="248" stroke="#4a2e16" stroke-width="1.2" />
             <line x1="275" y1="262" x2="300" y2="262" stroke="#4a2e16" stroke-width="1.2" />
 
-            <!-- Вигнуті потаємні стежки між локаціями -->
             <path d="M 185 145 C 260 110, 355 105, 435 120" fill="none" stroke="#6b441b" stroke-width="1.6" stroke-dasharray="4 4" />
             <path d="M 435 265 C 530 285, 620 220, 715 155" fill="none" stroke="#6b441b" stroke-width="1.6" stroke-dasharray="4 4" />
             <path d="M 185 415 C 290 445, 370 365, 435 280" fill="none" stroke="#6b441b" stroke-width="1.6" stroke-dasharray="4 4" />
             <path d="M 450 285 C 555 335, 635 375, 725 395" fill="none" stroke="#6b441b" stroke-width="1.6" stroke-dasharray="4 4" />
 
-            <!-- Роза вітрів у лівому нижньому куті -->
             <g transform="translate(76, 488)">
               <circle cx="0" cy="0" r="22" fill="none" stroke="#4a2e16" stroke-width="1" />
               <polygon points="0,-20 4,-4 0,0 -4,-4" fill="#4a2e16" />
@@ -432,7 +410,6 @@
               <text x="0" y="-25" text-anchor="middle" font-size="10" font-weight="bold" fill="#3b2310">Пн</text>
             </g>
 
-            <!-- Клікабельні картографічні локації -->
             <g class="landmark" data-node="library" onclick="handleNodeClick('library')">
               <path d="M 110 105 L 185 85 L 255 110 L 255 165 L 110 165 Z" fill="#ebd29e" stroke="#3b2310" stroke-width="1.6" />
               <rect class="hit-zone" x="110" y="85" width="145" height="80" fill="#7a5222" opacity="0" />
@@ -478,22 +455,21 @@
               <text class="map-sub-ink" x="725" y="397">Листи та вдячності</text>
             </g>
 
-            <!-- Підозрілий слід (пасхалка) -->
             <g style="cursor:pointer;" onclick="triggerEasterEgg()">
               <ellipse cx="318" cy="392" rx="4" ry="7" transform="rotate(-25 318 392)" fill="#4a2e16" />
               <ellipse cx="328" cy="402" rx="4" ry="7" transform="rotate(-15 328 402)" fill="#4a2e16" />
             </g>
 
-            <!-- Динамічні шари слідів, перетинів і мандрівників -->
             <g id="echo-layer"></g>
             <g id="footprints-layer"></g>
+            <g id="step-pins-layer"></g>
             <g id="walkers-layer"></g>
           </svg>
         </div>
 
         <div id="location-info" class="card" style="margin-top:12px;margin-bottom:0;">
           <h3>Оберіть локацію на карті</h3>
-          <p style="margin:0;font-size:0.9rem;">Натисніть на будь-яку частину замку, щоб дізнатися завдання та цікавинки.</p>
+          <p style="margin:0;font-size:0.9rem;">Натисніть на будь-яку частину замку, щоб дізнатися завдання та цікавинки. Наведіть курсор на точку кроку на карті, щоб прочитати відповідь учасника.</p>
         </div>
       </div>
 
@@ -501,11 +477,12 @@
         <div class="card">
           <h3>👣 Новий маршрут</h3>
           <div class="field">
-            <label>Обрані точки:</label>
+            <label>Обрані точки маршруту (натисніть на локацію, щоб заповнити відповідь):</label>
             <div id="route-preview" style="font-size:0.86rem;padding:6px 8px;background:#fffdf8;border-radius:8px;border:1px solid rgba(92,67,44,0.3);">Ще не обрано точок</div>
+            <div id="route-step-chips" class="step-chips"></div>
           </div>
           <div class="field">
-            <label for="task-type">Активність:</label>
+            <label for="task-type">Активність (автоматично підставляється з обраної локації):</label>
             <select id="task-type">
               <option value="meeting_mood">Велика зала: настрій дня</option>
               <option value="library_scroll">Бібліотека: корисна знахідка</option>
@@ -516,8 +493,8 @@
             </select>
           </div>
           <div class="field">
-            <label for="trail-note">Нотатка або інгредієнти:</label>
-            <input type="text" id="trail-note" maxlength="200" placeholder="Коротка нотатка..." />
+            <label for="trail-note">Відповідь до завдання / Нотатка / Інгредієнти (для поточної локації):</label>
+            <input type="text" id="trail-note" maxlength="200" placeholder="Напишіть відповідь для вибраної локації..." />
           </div>
           <div class="field" style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="cloak-toggle" />
@@ -545,19 +522,18 @@
 
   <script>
     const APP_CONFIG = {
-      // Кодова фраза для розгортання карти у браузері (у нижньому регістрі)
-      MAP_PASSPHRASE: 'Урочисто присягаю не затівати нічого доброго',
-      GOOGLE_CLIENT_ID: '430876820606-njbkt9d2s72lp9hq069qdoc3mtgqpbn7.apps.googleusercontent.com',
-      APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzGTwbjIWpW_w7ai68K-nS9PWQ4opOGpvVbsYmh0ZLxV31rELIHIpGFwTz7UMJoEVQ5jw/exec'
+      MAP_PASSPHRASE: 'урочисто присягаю',
+      GOOGLE_CLIENT_ID: 'ВСТАВТЕ_ВАШ_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+      APPS_SCRIPT_URL: 'ВСТАВТЕ_ВАШ_WEB_APP_URL_З_APPS_SCRIPT'
     };
 
     const NODES = {
-      library: { name: 'Бібліотека', x: 182, y: 128, task: 'Поділіться корисною порадою або посиланням.', trivia: 'У Забороненій секції полиці часом міняються місцями.' },
-      room_of_requirement: { name: 'Виручай-кімната', x: 435, y: 105, task: 'Зайдіть за свіжою ідеєю або спокійною паузою.', trivia: 'Двері з’являються лише тоді, коли потрібно.' },
-      quidditch: { name: 'Поле квідичу', x: 725, y: 135, task: 'Зробіть розминку або коротку прогулянку та відмітьте снітч.', trivia: 'Вітер над полем іноді змінює траєкторію польоту.' },
-      great_hall: { name: 'Велика зала', x: 435, y: 268, task: 'Опишіть одним словом настрій дня.', trivia: 'Стеля зали відображає настрій замку.' },
-      potions: { name: 'Підземелля зілляваріння', x: 180, y: 408, task: 'Вкажіть теги зілля. Слова «кава» та «баг» дають +5 бонусних балів.', trivia: 'У підземеллі завжди прохолодно й пахне травами.' },
-      owlery: { name: 'Совятник', x: 725, y: 382, task: 'Передайте вдячність колезі з іншого проєкту.', trivia: 'Сови доставляють повідомлення між командами.' }
+      library: { name: 'Бібліотека', taskType: 'library_scroll', x: 182, y: 128, task: 'Поділіться корисною порадою або посиланням.', trivia: 'У Забороненій секції полиці часом міняються місцями.' },
+      room_of_requirement: { name: 'Виручай-кімната', taskType: 'room_mood', x: 435, y: 105, task: 'Зайдіть за свіжою ідеєю або спокійною паузою.', trivia: 'Двері з’являються лише тоді, коли потрібно.' },
+      quidditch: { name: 'Поле квідичу', taskType: 'quidditch_flight', x: 725, y: 135, task: 'Зробіть розминку або коротку прогулянку та відмітьте снітч.', trivia: 'Вітер над полем іноді змінює траєкторію польоту.' },
+      great_hall: { name: 'Велика зала', taskType: 'meeting_mood', x: 435, y: 268, task: 'Опишіть одним словом настрій дня.', trivia: 'Стеля зали відображає настрій замку.' },
+      potions: { name: 'Підземелля зілляваріння', taskType: 'potion_brew', x: 180, y: 408, task: 'Вкажіть теги зілля. Слова «кава» та «баг» дають +5 бонусних балів.', trivia: 'У підземеллі завжди прохолодно й пахне травами.' },
+      owlery: { name: 'Совятник', taskType: 'owl_thanks', x: 725, y: 382, task: 'Передайте вдячність колезі з іншого проєкту.', trivia: 'Сови доставляють повідомлення між командами.' }
     };
 
     const HOUSE_COLORS = {
@@ -574,7 +550,7 @@
       hufflepuff: 'Гафелпаф'
     };
 
-    let state = {
+    const state = {
       unlocked: sessionStorage.getItem('hp_map_unlocked') === '1',
       idToken: sessionStorage.getItem('hp_id_token') || '',
       user: null,
@@ -582,31 +558,43 @@
       totals: { gryffindor: 0, slytherin: 0, ravenclaw: 0, hufflepuff: 0 },
       isRecording: false,
       draftRoute: [],
+      activeStepIdx: -1,
       recordStartTime: 0,
       houseFilter: null
     };
 
+    function normalizePhrase(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function tryUnlockMap(e) {
+      if (e) e.preventDefault();
+      const inputEl = document.getElementById('passphrase-input');
+      const errEl = document.getElementById('lock-error');
+      const entered = normalizePhrase(inputEl ? inputEl.value : '');
+      const expected = normalizePhrase(APP_CONFIG.MAP_PASSPHRASE);
+
+      if (entered === expected) {
+        state.unlocked = true;
+        sessionStorage.setItem('hp_map_unlocked', '1');
+        if (errEl) errEl.textContent = '';
+        syncLockScreen();
+      } else {
+        if (errEl) errEl.textContent = 'Пергамент не піддається. Спробуйте ще раз.';
+      }
+      return false;
+    }
+
     function syncLockScreen() {
-      document.getElementById('lock-screen').style.display = state.unlocked ? 'none' : 'flex';
-      document.getElementById('app-content').style.display = state.unlocked ? 'block' : 'none';
+      const lockEl = document.getElementById('lock-screen');
+      const appEl = document.getElementById('app-content');
+      if (lockEl) lockEl.style.display = state.unlocked ? 'none' : 'flex';
+      if (appEl) appEl.style.display = state.unlocked ? 'block' : 'none';
       if (state.unlocked) {
         initGoogleAuth();
         loadMapData();
       }
     }
-
-    document.getElementById('unlock-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = document.getElementById('passphrase-input').value.trim().toLowerCase();
-      if (val === APP_CONFIG.MAP_PASSPHRASE.toLowerCase()) {
-        state.unlocked = true;
-        sessionStorage.setItem('hp_map_unlocked', '1');
-        document.getElementById('lock-error').textContent = '';
-        syncLockScreen();
-      } else {
-        document.getElementById('lock-error').textContent = 'Пергамент не піддається. Спробуйте ще раз.';
-      }
-    });
 
     document.getElementById('seal-map-btn').addEventListener('click', () => {
       state.unlocked = false;
@@ -671,6 +659,43 @@
       document.getElementById('status-msg').textContent = msg;
     }
 
+    function selectDraftStep(idx) {
+      if (idx < 0 || idx >= state.draftRoute.length) return;
+      state.activeStepIdx = idx;
+      const step = state.draftRoute[idx];
+      const nodeInfo = NODES[step.node];
+      if (nodeInfo && nodeInfo.taskType) {
+        document.getElementById('task-type').value = nodeInfo.taskType;
+      }
+      document.getElementById('trail-note').value = step.note || '';
+      document.getElementById('trail-note').focus();
+      renderDraftRoute();
+    }
+
+    document.getElementById('trail-note').addEventListener('input', (e) => {
+      if (state.activeStepIdx >= 0 && state.draftRoute[state.activeStepIdx]) {
+        state.draftRoute[state.activeStepIdx].note = e.target.value;
+        renderDraftRoute();
+      }
+    });
+
+    document.getElementById('task-type').addEventListener('change', (e) => {
+      const matched = Object.entries(NODES).find(([, cfg]) => cfg.taskType === e.target.value);
+      if (!matched) return;
+      const [nodeId] = matched;
+      if (state.isRecording) {
+        const existingIdx = state.draftRoute.findIndex(s => s.node === nodeId);
+        if (existingIdx >= 0) {
+          selectDraftStep(existingIdx);
+        } else {
+          const elapsed = state.draftRoute.length === 0 ? 0 : (Date.now() - state.recordStartTime);
+          if (state.draftRoute.length === 0) state.recordStartTime = Date.now();
+          state.draftRoute.push({ node: nodeId, t: elapsed, note: '' });
+          selectDraftStep(state.draftRoute.length - 1);
+        }
+      }
+    });
+
     function handleNodeClick(nodeId) {
       const info = NODES[nodeId];
       if (!info) return;
@@ -679,28 +704,52 @@
         <p style="margin:0 0 5px;font-size:0.9rem;"><b>Завдання:</b> ${info.task}</p>
         <p style="margin:0;font-size:0.84rem;color:#5c432c;"><b>Цікавинка:</b> ${info.trivia}</p>
       `;
+
+      if (info.taskType) {
+        document.getElementById('task-type').value = info.taskType;
+      }
+
       if (state.isRecording) {
+        if (state.activeStepIdx >= 0 && state.draftRoute[state.activeStepIdx]) {
+          state.draftRoute[state.activeStepIdx].note = document.getElementById('trail-note').value;
+        }
         const elapsed = state.draftRoute.length === 0 ? 0 : (Date.now() - state.recordStartTime);
         if (state.draftRoute.length === 0) state.recordStartTime = Date.now();
-        state.draftRoute.push({ node: nodeId, t: elapsed });
-        renderDraftRoute();
+        state.draftRoute.push({ node: nodeId, t: elapsed, note: '' });
+        selectDraftStep(state.draftRoute.length - 1);
       }
     }
 
     function renderDraftRoute() {
       const el = document.getElementById('route-preview');
-      el.textContent = state.draftRoute.length
-        ? state.draftRoute.map(s => (NODES[s.node] ? NODES[s.node].name : s.node)).join(' → ')
-        : 'Ще не обрано точок';
+      const chipsEl = document.getElementById('route-step-chips');
+      if (!state.draftRoute.length) {
+        el.textContent = 'Ще не обрано точок';
+        chipsEl.innerHTML = '';
+        return;
+      }
+      el.textContent = state.draftRoute
+        .map(s => (NODES[s.node] ? NODES[s.node].name : s.node))
+        .join(' → ');
+
+      chipsEl.innerHTML = state.draftRoute
+        .map((s, i) => {
+          const nName = NODES[s.node] ? NODES[s.node].name : s.node;
+          const hasNote = s.note && s.note.trim().length > 0;
+          return `<button type="button" class="step-chip ${i === state.activeStepIdx ? 'active' : ''}" onclick="selectDraftStep(${i})">${i + 1}. ${nName}${hasNote ? ' ✍️' : ''}</button>`;
+        })
+        .join('');
     }
 
     document.getElementById('record-toggle-btn').addEventListener('click', () => {
       state.isRecording = !state.isRecording;
       if (state.isRecording) {
         state.draftRoute = [];
+        state.activeStepIdx = -1;
         state.recordStartTime = Date.now();
+        document.getElementById('trail-note').value = '';
         renderDraftRoute();
-        setStatus('Клікайте по локаціях на карті, щоб пройти свій маршрут.');
+        setStatus('Клікайте по локаціях на карті: кожна точка підставить завдання та збереже вашу відповідь.');
       } else {
         setStatus('Запис зупинено.');
       }
@@ -715,6 +764,7 @@
       }
       state.isRecording = true;
       state.draftRoute = [];
+      state.activeStepIdx = -1;
       state.recordStartTime = Date.now();
       renderDraftRoute();
       animateSingleTrail(sample, 0.65);
@@ -730,21 +780,36 @@
         setStatus('Оберіть принаймні одну точку маршруту.');
         return;
       }
-      const note = document.getElementById('trail-note').value.trim();
+      if (state.activeStepIdx >= 0 && state.draftRoute[state.activeStepIdx]) {
+        state.draftRoute[state.activeStepIdx].note = document.getElementById('trail-note').value.trim();
+      }
+
+      const cleanRoute = state.draftRoute.map(s => ({
+        node: s.node,
+        t: s.t || 0,
+        note: String(s.note || '').trim().slice(0, 200)
+      }));
+
+      const combinedNote = cleanRoute
+        .filter(s => s.note)
+        .map(s => `${NODES[s.node] ? NODES[s.node].name : s.node}: ${s.note}`)
+        .join(' | ')
+        .slice(0, 220);
+
       const taskType = document.getElementById('task-type').value;
       const cloak = document.getElementById('cloak-toggle').checked;
       const house = document.getElementById('user-house-select').value;
-      const bonusPotion = taskType === 'potion_brew' && /кава/i.test(note) && /баг/i.test(note);
+      const bonusPotion = taskType === 'potion_brew' && /кава/i.test(combinedNote) && /баг/i.test(combinedNote);
 
       const res = await postToScript({
         action: 'submit_trail',
         idToken: state.idToken,
         house,
-        route: state.draftRoute,
-        startNode: state.draftRoute[0].node,
-        endNode: state.draftRoute[state.draftRoute.length - 1].node,
+        route: cleanRoute,
+        startNode: cleanRoute[0].node,
+        endNode: cleanRoute[cleanRoute.length - 1].node,
         taskType,
-        note,
+        note: combinedNote,
         cloak,
         bonusPotion
       });
@@ -752,8 +817,9 @@
       if (res.ok) {
         state.isRecording = false;
         state.draftRoute = [];
-        renderDraftRoute();
+        state.activeStepIdx = -1;
         document.getElementById('trail-note').value = '';
+        renderDraftRoute();
         document.getElementById('record-toggle-btn').classList.remove('active');
         setStatus(`Збережено! Бали: +${res.pointsAwarded} (балових маршрутів сьогодні залишилось: ${res.dailyBonusTripsLeft}).`);
         await loadMapData();
@@ -821,6 +887,17 @@
       return echoes;
     }
 
+    function escapeHtml(str) {
+      const map = {
+        '&': '&amp;',
+        '\u003c': '&lt;',
+        '\u003e': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      };
+      return String(str).replace(/[&\u003c\u003e"']/g, (m) => map[m]);
+    }
+
     function renderFilteredTrails() {
       const visible = getVisibleTrails();
       const echoes = computeEchoes(visible);
@@ -851,18 +928,82 @@
         ? items.map(t => {
             const name = t.cloak ? '🧥 Мантія-невидимка' : t.name;
             const path = (t.route && t.route.length)
-              ? t.route.map(s => (NODES[s.node] ? NODES[s.node].name : s.node)).join(' → ')
+              ? t.route.map(s => {
+                  const nName = NODES[s.node] ? NODES[s.node].name : s.node;
+                  return s.note ? `${nName} (${escapeHtml(s.note)})` : nName;
+                }).join(' → ')
               : (NODES[t.startNode] ? NODES[t.startNode].name : '');
             return `<div class="trail-item" style="border-left-color:${HOUSE_COLORS[t.house] || '#7a5222'}">
               <b>${name}</b> <span class="pill">${HOUSE_LABELS[t.house] || t.house}</span> <span class="pill">+${t.pointsAwarded}</span>
-              <div>${path}${t.note ? ' — <i>' + escapeHtml(t.note) + '</i>' : ''}</div>
+              <div>${path}${(!t.route || !t.route.length) && t.note ? ' — <i>' + escapeHtml(t.note) + '</i>' : ''}</div>
             </div>`;
           }).join('')
         : 'Записів за цим фільтром немає.';
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function showStepTooltip(clientX, clientY, walkerName, houseLabel, nodeName, stepNote) {
+      const tip = document.getElementById('step-tooltip');
+      const frame = document.getElementById('map-frame').getBoundingClientRect();
+      const answerText = stepNote && stepNote.trim()
+        ? escapeHtml(stepNote.trim())
+        : '<i>Відповідь до цієї локації не записана</i>';
+
+      tip.innerHTML = `
+        <div><b>${escapeHtml(walkerName)}</b> <span style="opacity:0.8">(${escapeHtml(houseLabel)})</span></div>
+        <div style="color:#e7c886;margin:2px 0;">📍 ${escapeHtml(nodeName)}</div>
+        <div>${answerText}</div>
+      `;
+      tip.style.display = 'block';
+
+      const left = Math.min(frame.width - 270, Math.max(8, clientX - frame.left + 12));
+      const top = Math.min(frame.height - 95, Math.max(8, clientY - frame.top - 12));
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+
+    function hideStepTooltip() {
+      document.getElementById('step-tooltip').style.display = 'none';
+    }
+
+    function registerStepPin(x, y, idx, trail, stepObj, color) {
+      const pinsLayer = document.getElementById('step-pins-layer');
+      const nName = NODES[stepObj.node] ? NODES[stepObj.node].name : stepObj.node;
+      const walkerName = trail.cloak ? '🧥 Мантія-невидимка' : trail.name;
+      const houseLabel = HOUSE_LABELS[trail.house] || trail.house;
+      const stepNote = stepObj.note || trail.note || '';
+
+      const angle = (idx * 1.1) % (Math.PI * 2);
+      const ox = x + Math.cos(angle) * 14;
+      const oy = y + Math.sin(angle) * 14;
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('class', 'step-pin');
+
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', ox.toFixed(1));
+      c.setAttribute('cy', oy.toFixed(1));
+      c.setAttribute('r', '6.5');
+      c.setAttribute('fill', color);
+      c.setAttribute('stroke', '#fffdf8');
+      c.setAttribute('stroke-width', '1.8');
+
+      const num = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      num.setAttribute('x', ox.toFixed(1));
+      num.setAttribute('y', (oy + 3.5).toFixed(1));
+      num.setAttribute('text-anchor', 'middle');
+      num.setAttribute('font-size', '8.5');
+      num.setAttribute('font-weight', 'bold');
+      num.setAttribute('fill', '#ffffff');
+      num.setAttribute('pointer-events', 'none');
+      num.textContent = String(idx + 1);
+
+      g.addEventListener('mouseenter', (ev) => showStepTooltip(ev.clientX, ev.clientY, walkerName, houseLabel, nName, stepNote));
+      g.addEventListener('mousemove', (ev) => showStepTooltip(ev.clientX, ev.clientY, walkerName, houseLabel, nName, stepNote));
+      g.addEventListener('mouseleave', hideStepTooltip);
+
+      g.appendChild(c);
+      g.appendChild(num);
+      pinsLayer.appendChild(g);
     }
 
     function dropFootprint(x, y, angleDeg, color, opacity = 0.7) {
@@ -885,7 +1026,7 @@
       const walkersLayer = document.getElementById('walkers-layer');
       const route = (trail.route && trail.route.length)
         ? trail.route.filter(r => NODES[r.node])
-        : (NODES[trail.startNode] ? [{ node: trail.startNode, t: 0 }] : []);
+        : (NODES[trail.startNode] ? [{ node: trail.startNode, t: 0, note: trail.note || '' }] : []);
       if (!route.length) return;
 
       const color = HOUSE_COLORS[trail.house] || '#2b1a0e';
@@ -909,6 +1050,11 @@
       g.appendChild(dot);
       g.appendChild(txt);
       walkersLayer.appendChild(g);
+
+      route.forEach((stepObj, idx) => {
+        const n = NODES[stepObj.node];
+        registerStepPin(n.x, n.y, idx, trail, stepObj, color);
+      });
 
       const duration = Math.max(2200, (route.length - 1) * 1400) / speedFactor;
       const startPerf = performance.now();
@@ -947,6 +1093,8 @@
 
     function playTrailsAnimation(trails) {
       document.getElementById('walkers-layer').innerHTML = '';
+      document.getElementById('step-pins-layer').innerHTML = '';
+      hideStepTooltip();
       trails.slice(-8).forEach((tr, i) => {
         setTimeout(() => animateSingleTrail(tr, 1), i * 450);
       });
@@ -990,7 +1138,7 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', syncLockScreen);
+    syncLockScreen();
   </script>
 </body>
 </html>
