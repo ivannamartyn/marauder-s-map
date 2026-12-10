@@ -137,6 +137,42 @@
       outline: 2px solid #ffd166;
     }
 
+    /* Єдиний стиль для контейнера та кнопки «Вхід через Google» */
+    #g_id_signin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, #ebd094, #c99d46);
+      color: #231509;
+      border: 1.5px solid #6f491b;
+      border-radius: 8px;
+      padding: 2px 6px;
+      min-height: 36px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: filter 0.15s ease;
+    }
+
+    #g_id_signin:hover {
+      filter: brightness(1.06);
+    }
+
+    #g_id_signin > div,
+    #g_id_signin iframe {
+      border-radius: 6px !important;
+      background: transparent !important;
+    }
+
+    #g_id_signin [role="button"],
+    #g_id_signin button {
+      background: linear-gradient(180deg, #ebd094, #c99d46) !important;
+      color: #231509 !important;
+      border: 1.5px solid #6f491b !important;
+      border-radius: 7px !important;
+      font-family: "Georgia", "Palatino Linotype", serif !important;
+      font-weight: bold !important;
+      box-shadow: none !important;
+    }
+
     .scoreboard {
       display: grid;
       grid-template-columns: repeat(4, minmax(140px, 1fr));
@@ -598,6 +634,32 @@
       playbackTimers: []
     };
 
+    function styleGoogleSignInButton() {
+      const container = document.getElementById('g_id_signin');
+      if (!container) return;
+      container.querySelectorAll('button, [role="button"]').forEach(el => {
+        el.style.background = 'linear-gradient(180deg, #ebd094, #c99d46)';
+        el.style.color = '#231509';
+        el.style.border = '1.5px solid #6f491b';
+        el.style.borderRadius = '7px';
+        el.style.fontFamily = '"Georgia", "Palatino Linotype", serif';
+        el.style.fontWeight = 'bold';
+        el.style.boxShadow = 'none';
+      });
+    }
+
+    function observeGoogleSignInButton() {
+      const container = document.getElementById('g_id_signin');
+      if (!container) return;
+      styleGoogleSignInButton();
+      const observer = new MutationObserver(() => {
+        styleGoogleSignInButton();
+      });
+      observer.observe(container, { childList: true, subtree: true });
+      setTimeout(styleGoogleSignInButton, 400);
+      setTimeout(styleGoogleSignInButton, 1200);
+    }
+
     function getWalkerKey(trail) {
       if (trail.cloak) return 'cloak';
       return (trail.email || trail.name || 'unknown').trim().toLowerCase();
@@ -713,6 +775,7 @@
     });
 
     function initGoogleAuth() {
+      observeGoogleSignInButton();
       if (!window.google || !APP_CONFIG.GOOGLE_CLIENT_ID.includes('.apps.googleusercontent.com')) return;
       google.accounts.id.initialize({
         client_id: APP_CONFIG.GOOGLE_CLIENT_ID,
@@ -725,8 +788,11 @@
       google.accounts.id.renderButton(document.getElementById('g_id_signin'), {
         theme: 'outline',
         size: 'medium',
+        text: 'signin_with',
+        shape: 'pill',
         locale: 'uk'
       });
+      setTimeout(styleGoogleSignInButton, 150);
     }
 
     function applyUserUI(user) {
@@ -742,8 +808,9 @@
         else { av.style.display = 'none'; }
         document.getElementById('user-house-select').value = user.house || 'ravenclaw';
       } else {
-        signinEl.style.display = 'block';
+        signinEl.style.display = 'inline-flex';
         panelEl.style.display = 'none';
+        styleGoogleSignInButton();
       }
     }
 
@@ -1154,7 +1221,6 @@
       });
     }
 
-    // Створює плашку імені, яка рухається слідом за кожним кроком мандрівника
     function createMovingWalkerBadge(trail, color, initialMeta) {
       const layer = document.getElementById('walker-labels-layer');
       const walkerName = getWalkerDisplayName(trail);
@@ -1271,7 +1337,6 @@
         return;
       }
 
-      // Повільніший, розмірений темп кроків
       const pace = Math.max(0.35, speedFactor) * 0.52;
       let accumulatedDelay = 0;
       let stepSide = 1;
