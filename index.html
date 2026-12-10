@@ -115,7 +115,6 @@
     .btn:hover:not(:disabled) { filter: brightness(1.06); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Висококонтрастна кнопка «Привид маршруту» */
     .btn.ghost-btn {
       background: #fff8e7;
       color: #1f1208;
@@ -317,6 +316,11 @@
   </style>
 </head>
 <body>
+  <!-- Фоновий аудіоплеєр (файл marauders_map.mp3 у корені репозиторію) -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="marauders_map.mp3" type="audio/mpeg" />
+  </audio>
+
   <div id="lock-screen">
     <form class="lock-parchment" id="unlock-form" onsubmit="return tryUnlockMap(event)">
       <h1>📜 Карта Мародерів</h1>
@@ -339,7 +343,8 @@
         <span>Карта Мародерів — Гоґвортс</span>
       </div>
       <div class="auth-box">
-        <button class="btn secondary" id="seal-map-btn" type="button">🔒 Згорнути карту</button>
+        <button class="btn secondary" id="mute-toggle-btn" type="button" title="Увімкнути або вимкнути фонову мелодію">🔊 Музика</button>
+        <button class="btn secondary" id="seal-map-btn" type="button">🪄 Шкоди заподіяно</button>
         <div id="g_id_signin"></div>
         <div id="user-panel" style="display:none;" class="user-chip">
           <img id="user-avatar" src="" alt="" />
@@ -564,6 +569,7 @@
   <script>
     const APP_CONFIG = {
       MAP_PASSPHRASE: 'урочисто присягаю не затівати нічого доброго',
+      AUDIO_VOLUME: 0.35,
       GOOGLE_CLIENT_ID: '430876820606-njbkt9d2s72lp9hq069qdoc3mtgqpbn7.apps.googleusercontent.com',
       APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzGTwbjIWpW_w7ai68K-nS9PWQ4opOGpvVbsYmh0ZLxV31rELIHIpGFwTz7UMJoEVQ5jw/exec'
     };
@@ -593,6 +599,7 @@
 
     const state = {
       unlocked: sessionStorage.getItem('hp_map_unlocked') === '1',
+      isMuted: false,
       idToken: sessionStorage.getItem('hp_id_token') || '',
       user: null,
       trails: [],
@@ -605,6 +612,35 @@
       houseFilter: null,
       playbackTimers: []
     };
+
+    function startMapMusic() {
+      const audio = document.getElementById('bg-music');
+      if (!audio) return;
+      audio.volume = APP_CONFIG.AUDIO_VOLUME;
+      audio.muted = state.isMuted;
+      audio.play().catch(() => {
+        // Якщо браузер заблокував автозапуск при оновленні вже відкритої сторінки
+      });
+    }
+
+    function stopMapMusic() {
+      const audio = document.getElementById('bg-music');
+      if (!audio) return;
+      audio.pause();
+      audio.currentTime = 0;
+    }
+
+    document.getElementById('mute-toggle-btn').addEventListener('click', () => {
+      const audio = document.getElementById('bg-music');
+      state.isMuted = !state.isMuted;
+      if (audio) {
+        audio.muted = state.isMuted;
+        if (!state.isMuted && audio.paused && state.unlocked) {
+          audio.play().catch(() => {});
+        }
+      }
+      document.getElementById('mute-toggle-btn').textContent = state.isMuted ? '🔇 Без звуку' : '🔊 Музика';
+    });
 
     function normalizePhrase(str) {
       return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -621,29 +657,33 @@
         state.unlocked = true;
         sessionStorage.setItem('hp_map_unlocked', '1');
         if (errEl) errEl.textContent = '';
-        syncLockScreen();
+        syncLockScreen(true);
       } else {
         if (errEl) errEl.textContent = 'Пергамент не піддається. Спробуйте ще раз.';
       }
       return false;
     }
 
-    function syncLockScreen() {
+    function syncLockScreen(fromUserGesture = false) {
       const lockEl = document.getElementById('lock-screen');
       const appEl = document.getElementById('app-content');
       if (lockEl) lockEl.style.display = state.unlocked ? 'none' : 'flex';
       if (appEl) appEl.style.display = state.unlocked ? 'block' : 'none';
       if (state.unlocked) {
+        if (fromUserGesture) startMapMusic();
         initGoogleAuth();
         loadMapData();
+      } else {
+        stopMapMusic();
       }
     }
 
+    // Кнопка «Шкоди заподіяно» згортає карту і зупиняє мелодію
     document.getElementById('seal-map-btn').addEventListener('click', () => {
       state.unlocked = false;
       sessionStorage.removeItem('hp_map_unlocked');
       document.getElementById('passphrase-input').value = '';
-      syncLockScreen();
+      syncLockScreen(false);
     });
 
     function initGoogleAuth() {
@@ -714,7 +754,7 @@
           ? `✓ Збережено для «${locName}»: «${val}»`
           : `✓ Автозбережено для «${locName}»`;
       } else {
-        fb.textContent = `Оберіть або введіть відповідь для «${locName}»`;
+        fb.textContent = `Введіть відповідь для локації «${locName}»`;
       }
       renderDraftRoute();
     }
@@ -1102,7 +1142,6 @@
       pinsLayer.appendChild(g);
     }
 
-    // Малює один відбиток черевика/стопи (носок + підбор) у заданій точці та напрямку
     function drawShoePrint(x, y, headingDeg, sideOffset, color, opacity) {
       const layer = document.getElementById('footprints-layer');
       const rad = (headingDeg * Math.PI) / 180;
@@ -1115,7 +1154,6 @@
       shoeG.setAttribute('transform', `translate(${px.toFixed(1)}, ${py.toFixed(1)}) rotate(${headingDeg.toFixed(1)})`);
       shoeG.setAttribute('opacity', String(opacity));
 
-      // Передній відбиток стопи / носка
       const fore = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
       fore.setAttribute('cx', '0');
       fore.setAttribute('cy', '-2.5');
@@ -1123,7 +1161,6 @@
       fore.setAttribute('ry', '3.6');
       fore.setAttribute('fill', color);
 
-      // Підбор / п’ятка трохи позаду
       const heel = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
       heel.setAttribute('cx', '0');
       heel.setAttribute('cy', '3.2');
@@ -1135,7 +1172,6 @@
       shoeG.appendChild(heel);
       layer.appendChild(shoeG);
 
-      // Плавне згасання чорнил старих кроків
       const fadeTimer = setTimeout(() => {
         shoeG.setAttribute('opacity', String(Math.max(0.14, opacity * 0.35)));
       }, 3600);
@@ -1146,7 +1182,6 @@
       }
     }
 
-    // Динамічне відтворення кроків (ритмічні кроки лівою/правою ногою між вузлами)
     function animateFootstepsTrail(trail, speedFactor = 1) {
       const route = (trail.route && trail.route.length)
         ? trail.route.filter(r => NODES[r.node])
@@ -1167,7 +1202,6 @@
         return;
       }
 
-      // Формуємо дискретні кроки вздовж сегментів маршруту з природним ритмом ходьби
       let accumulatedDelay = 0;
       let stepSide = 1;
 
@@ -1179,13 +1213,11 @@
         const dist = Math.hypot(dx, dy);
         const headingDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
 
-        // Довжина одного кроку ~22 px
         const numSteps = Math.max(4, Math.min(18, Math.round(dist / 22)));
         const stepIntervalMs = (290 / speedFactor);
 
         for (let s = 0; s <= numSteps; s++) {
           const frac = s / numSteps;
-          // Легке «виляння» ходи при кожному кроці
           const jitter = Math.sin(s * 1.4) * 1.5;
           const x = a.x + dx * frac + jitter;
           const y = a.y + dy * frac;
@@ -1201,7 +1233,6 @@
           accumulatedDelay += stepIntervalMs;
         }
 
-        // Коротка пауза на зупинці в наступній локації
         accumulatedDelay += (350 / speedFactor);
       }
     }
@@ -1260,7 +1291,7 @@
       }
     }
 
-    syncLockScreen();
+    syncLockScreen(false);
   </script>
 </body>
 </html>
