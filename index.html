@@ -115,7 +115,6 @@
     .btn:hover:not(:disabled) { filter: brightness(1.06); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Контрастна пергаментна кнопка для «Пройти маршрут» та «Привид маршруту» */
     .btn.route-action-btn,
     .btn.ghost-btn {
       background: #fff8e7;
@@ -246,7 +245,7 @@
       cursor: pointer;
     }
 
-    .walker-name-badge {
+    .moving-walker-badge {
       cursor: pointer;
     }
 
@@ -480,13 +479,13 @@
 
             <g id="echo-layer"></g>
             <g id="footprints-layer"></g>
-            <g id="step-pins-layer"></g>
+            <g id="walker-labels-layer"></g>
           </svg>
         </div>
 
         <div id="location-info" class="card" style="margin-top:12px;margin-bottom:0;">
           <h3>Оберіть локацію на карті</h3>
-          <p style="margin:0;font-size:0.9rem;">Натисніть на будь-яку локацію замку, щоб переглянути завдання та цікавинки. Імена мандрівників видно біля їхніх слідів постійно, а при наведенні курсора на ім’я або сліди конкретної локації відкриються деталі лише цієї точки.</p>
+          <p style="margin:0;font-size:0.9rem;">Натисніть на будь-яку локацію замку, щоб переглянути завдання та цікавинки. Ім’я мандрівника рухається разом зі слідами, а при наведенні на ім’я або слід відкриваються деталі лише цієї локації.</p>
         </div>
       </div>
 
@@ -919,8 +918,8 @@
       state.recordStartTime = Date.now();
       renderDraftRoute();
       document.getElementById('record-toggle-btn').classList.add('active');
-      animateFootstepsTrail(sample, 0.75);
-      setStatus('Привид маршруту крокує замком — спробуйте повторити шлях!');
+      animateFootstepsTrail(sample, 0.55);
+      setStatus('Привид маршруту розмірено крокує замком — спробуйте повторити шлях!');
     });
 
     document.getElementById('submit-trail-btn').addEventListener('click', async () => {
@@ -1136,14 +1135,18 @@
       document.getElementById('step-tooltip').style.display = 'none';
     }
 
-    function attachSingleLocationHover(el, walkerName, houseLabel, nodeName, stepNote) {
+    function attachSingleLocationHover(el, getMetaFn) {
       el.addEventListener('mouseenter', (ev) => {
         ev.stopPropagation();
-        showSingleLocationTooltip(ev.clientX, ev.clientY, walkerName, houseLabel, nodeName, stepNote);
+        const m = getMetaFn();
+        if (!m) return;
+        showSingleLocationTooltip(ev.clientX, ev.clientY, m.walkerName, m.houseLabel, m.nodeName, m.stepNote);
       });
       el.addEventListener('mousemove', (ev) => {
         ev.stopPropagation();
-        showSingleLocationTooltip(ev.clientX, ev.clientY, walkerName, houseLabel, nodeName, stepNote);
+        const m = getMetaFn();
+        if (!m) return;
+        showSingleLocationTooltip(ev.clientX, ev.clientY, m.walkerName, m.houseLabel, m.nodeName, m.stepNote);
       });
       el.addEventListener('mouseleave', (ev) => {
         ev.stopPropagation();
@@ -1151,49 +1154,49 @@
       });
     }
 
-    // Постійний підпис імені мандрівника біля конкретної локації (деталі — лише при наведенні на цю точку)
-    function renderPermanentWalkerLabel(x, y, idx, trail, stepObj, color) {
-      const pinsLayer = document.getElementById('step-pins-layer');
-      const nName = NODES[stepObj.node] ? NODES[stepObj.node].name : stepObj.node;
+    // Створює плашку імені, яка рухається слідом за кожним кроком мандрівника
+    function createMovingWalkerBadge(trail, color, initialMeta) {
+      const layer = document.getElementById('walker-labels-layer');
       const walkerName = getWalkerDisplayName(trail);
-      const houseLabel = HOUSE_LABELS[trail.house] || trail.house;
-      const stepNote = stepObj.note || '';
-
-      const angle = (idx * 1.15) % (Math.PI * 2);
-      const ox = x + Math.cos(angle) * 14;
-      const oy = y + Math.sin(angle) * 14 - 14;
-
-      const labelText = `${walkerName}`;
-      const approxWidth = Math.max(54, labelText.length * 6.4 + 14);
+      const approxWidth = Math.max(58, walkerName.length * 6.5 + 16);
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      g.setAttribute('class', 'walker-name-badge');
+      g.setAttribute('class', 'moving-walker-badge');
+      g.style.transition = 'transform 380ms ease-out';
 
       const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', (ox - approxWidth / 2).toFixed(1));
-      rect.setAttribute('y', (oy - 10).toFixed(1));
+      rect.setAttribute('x', (-approxWidth / 2).toFixed(1));
+      rect.setAttribute('y', '-13');
       rect.setAttribute('width', approxWidth.toFixed(1));
-      rect.setAttribute('height', '15');
-      rect.setAttribute('rx', '6');
+      rect.setAttribute('height', '16');
+      rect.setAttribute('rx', '7');
       rect.setAttribute('fill', '#fff8e7');
       rect.setAttribute('stroke', color);
-      rect.setAttribute('stroke-width', '1.4');
+      rect.setAttribute('stroke-width', '1.5');
 
       const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      txt.setAttribute('x', ox.toFixed(1));
-      txt.setAttribute('y', (oy + 1).toFixed(1));
+      txt.setAttribute('x', '0');
+      txt.setAttribute('y', '-2');
       txt.setAttribute('text-anchor', 'middle');
-      txt.setAttribute('font-size', '9');
+      txt.setAttribute('font-size', '9.2');
       txt.setAttribute('font-weight', 'bold');
       txt.setAttribute('fill', '#1f1208');
       txt.setAttribute('pointer-events', 'none');
-      txt.textContent = labelText;
+      txt.textContent = walkerName;
 
-      attachSingleLocationHover(g, walkerName, houseLabel, nName, stepNote);
+      let currentMeta = initialMeta;
+      attachSingleLocationHover(g, () => currentMeta);
 
       g.appendChild(rect);
       g.appendChild(txt);
-      pinsLayer.appendChild(g);
+      layer.appendChild(g);
+
+      return {
+        moveTo(x, y, meta) {
+          currentMeta = meta;
+          g.setAttribute('transform', `translate(${x.toFixed(1)}, ${(y - 12).toFixed(1)})`);
+        }
+      };
     }
 
     function drawShoePrint(x, y, headingDeg, sideOffset, color, opacity, hoverMeta = null) {
@@ -1224,13 +1227,7 @@
       heel.setAttribute('fill', color);
 
       if (hoverMeta) {
-        attachSingleLocationHover(
-          shoeG,
-          hoverMeta.walkerName,
-          hoverMeta.houseLabel,
-          hoverMeta.nodeName,
-          hoverMeta.stepNote
-        );
+        attachSingleLocationHover(shoeG, () => hoverMeta);
       }
 
       shoeG.appendChild(fore);
@@ -1239,7 +1236,7 @@
 
       const fadeTimer = setTimeout(() => {
         shoeG.setAttribute('opacity', String(Math.max(0.18, opacity * 0.42)));
-      }, 3600);
+      }, 4600);
       state.playbackTimers.push(fadeTimer);
 
       while (layer.children.length > 180) {
@@ -1263,20 +1260,19 @@
       if (!route.length) return;
 
       const color = HOUSE_COLORS[trail.house] || '#2b1a0e';
-
-      route.forEach((stepObj, idx) => {
-        const n = NODES[stepObj.node];
-        renderPermanentWalkerLabel(n.x, n.y, idx, trail, stepObj, color);
-      });
+      const firstNode = NODES[route[0].node];
+      const firstMeta = buildLocationHoverMeta(trail, route[0]);
+      const mover = createMovingWalkerBadge(trail, color, firstMeta);
+      mover.moveTo(firstNode.x, firstNode.y, firstMeta);
 
       if (route.length === 1) {
-        const n = NODES[route[0].node];
-        const meta = buildLocationHoverMeta(trail, route[0]);
-        drawShoePrint(n.x - 4, n.y, 0, 0, color, 0.88, meta);
-        drawShoePrint(n.x + 4, n.y - 5, 0, 0, color, 0.88, meta);
+        drawShoePrint(firstNode.x - 4, firstNode.y, 0, 0, color, 0.88, firstMeta);
+        drawShoePrint(firstNode.x + 4, firstNode.y - 5, 0, 0, color, 0.88, firstMeta);
         return;
       }
 
+      // Повільніший, розмірений темп кроків
+      const pace = Math.max(0.35, speedFactor) * 0.52;
       let accumulatedDelay = 0;
       let stepSide = 1;
 
@@ -1288,8 +1284,8 @@
         const dist = Math.hypot(dx, dy);
         const headingDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
 
-        const numSteps = Math.max(4, Math.min(18, Math.round(dist / 22)));
-        const stepIntervalMs = (290 / speedFactor);
+        const numSteps = Math.max(4, Math.min(16, Math.round(dist / 26)));
+        const stepIntervalMs = 560 / pace;
         const metaA = buildLocationHoverMeta(trail, route[i]);
         const metaB = buildLocationHoverMeta(trail, route[i + 1]);
 
@@ -1305,13 +1301,14 @@
 
           const timer = setTimeout(() => {
             drawShoePrint(x, y, headingDeg + (currentSide * 4), sideOffset, color, 0.88, stepMeta);
+            mover.moveTo(x, y, stepMeta);
           }, accumulatedDelay);
 
           state.playbackTimers.push(timer);
           accumulatedDelay += stepIntervalMs;
         }
 
-        accumulatedDelay += (350 / speedFactor);
+        accumulatedDelay += 650 / pace;
       }
     }
 
@@ -1323,10 +1320,10 @@
     function playTrailsAnimation(trails) {
       clearPlaybackTimers();
       document.getElementById('footprints-layer').innerHTML = '';
-      document.getElementById('step-pins-layer').innerHTML = '';
+      document.getElementById('walker-labels-layer').innerHTML = '';
       hideStepTooltip();
-      trails.slice(-6).forEach((tr, i) => {
-        const t = setTimeout(() => animateFootstepsTrail(tr, 1), i * 900);
+      trails.slice(-5).forEach((tr, i) => {
+        const t = setTimeout(() => animateFootstepsTrail(tr, 1), i * 1400);
         state.playbackTimers.push(t);
       });
     }
