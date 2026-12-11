@@ -41,6 +41,7 @@
     }
 
     .lock-parchment {
+      position: relative;
       max-width: 460px;
       width: 100%;
       background: linear-gradient(155deg, #f7e9ca, #dec084);
@@ -49,6 +50,29 @@
       padding: 28px 24px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 0 28px rgba(122, 82, 34, 0.35);
       text-align: center;
+    }
+
+    .lock-lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .lang-pill-btn {
+      background: #fff8e7;
+      color: #231509;
+      border: 1.5px solid #6f491b;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .lang-pill-btn.active {
+      background: linear-gradient(180deg, #ebd094, #c99d46);
+      outline: 2px solid #7a5222;
     }
 
     .lock-parchment h1 { margin: 0 0 8px; font-size: 1.5rem; letter-spacing: 0.6px; }
@@ -137,7 +161,6 @@
       outline: 2px solid #ffd166;
     }
 
-    /* Єдиний стиль для контейнера та кнопки «Вхід через Google» */
     #g_id_signin {
       display: inline-flex;
       align-items: center;
@@ -398,15 +421,19 @@
 
   <div id="lock-screen">
     <form class="lock-parchment" id="unlock-form" onsubmit="return tryUnlockMap(event)">
-      <h1>📜 Карта Мародерів</h1>
-      <p>«Панове Місяць, Хвосторіг, Бродяга та Рогач не відкриють пергамент, доки не пролунає таємна фраза...»</p>
+      <div class="lock-lang-bar">
+        <button type="button" class="lang-pill-btn" id="lock-lang-uk" onclick="setLanguage('uk')">🇺🇦 UA</button>
+        <button type="button" class="lang-pill-btn" id="lock-lang-en" onclick="setLanguage('en')">🇬🇧 EN</button>
+      </div>
+      <h1 id="lock-title">📜 Карта Мародерів</h1>
+      <p id="lock-quote">«Панове Місяць, Хвосторіг, Бродяга та Рогач не відкриють пергамент, доки не пролунає таємна фраза...»</p>
       <input
         type="text"
         id="passphrase-input"
         autocomplete="off"
-        placeholder="Введіть фразу-пароль (підказка: урочисто присягаю)"
+        placeholder="Введіть фразу-пароль (підказка: Урочисто присягаю...)"
       />
-      <button class="btn" type="submit" style="width:100%;">Проявити чорнила на пергаменті</button>
+      <button class="btn" id="unlock-btn" type="submit" style="width:100%;">Проявити чорнила на пергаменті</button>
       <div id="lock-error" class="lock-error"></div>
     </form>
   </div>
@@ -415,9 +442,10 @@
     <div class="topbar">
       <div class="brand">
         <span>🗺️</span>
-        <span>Карта Мародерів — Гоґвортс</span>
+        <span id="brand-title">Карта Мародерів — Гоґвортс</span>
       </div>
       <div class="auth-box">
+        <button class="btn secondary" id="lang-toggle-btn" type="button" title="Switch language / Змінити мову">🌐 EN</button>
         <button class="btn secondary" id="mute-toggle-btn" type="button" title="Увімкнути або вимкнути фонову мелодію">🔊 Музика</button>
         <button class="btn secondary" id="seal-map-btn" type="button">🪄 Шкоди заподіяно</button>
         <div id="g_id_signin"></div>
@@ -437,19 +465,19 @@
 
     <div class="scoreboard">
       <div class="house-card" data-house="gryffindor" onclick="toggleHouseFilter('gryffindor')">
-        <div><span class="dot" style="background:var(--gryffindor)"></span><b>Ґрифіндор</b></div>
+        <div><span class="dot" style="background:var(--gryffindor)"></span><b class="house-name-label" data-house="gryffindor">Ґрифіндор</b></div>
         <div class="house-pts" id="pts-gryffindor">0</div>
       </div>
       <div class="house-card" data-house="slytherin" onclick="toggleHouseFilter('slytherin')">
-        <div><span class="dot" style="background:var(--slytherin)"></span><b>Слизерин</b></div>
+        <div><span class="dot" style="background:var(--slytherin)"></span><b class="house-name-label" data-house="slytherin">Слизерин</b></div>
         <div class="house-pts" id="pts-slytherin">0</div>
       </div>
       <div class="house-card" data-house="ravenclaw" onclick="toggleHouseFilter('ravenclaw')">
-        <div><span class="dot" style="background:var(--ravenclaw)"></span><b>Рейвенклов</b></div>
+        <div><span class="dot" style="background:var(--ravenclaw)"></span><b class="house-name-label" data-house="ravenclaw">Рейвенклов</b></div>
         <div class="house-pts" id="pts-ravenclaw">0</div>
       </div>
       <div class="house-card" data-house="hufflepuff" onclick="toggleHouseFilter('hufflepuff')">
-        <div><span class="dot" style="background:var(--hufflepuff)"></span><b>Гафелпаф</b></div>
+        <div><span class="dot" style="background:var(--hufflepuff)"></span><b class="house-name-label" data-house="hufflepuff">Гафелпаф</b></div>
         <div class="house-pts" id="pts-hufflepuff">0</div>
       </div>
     </div>
@@ -463,13 +491,13 @@
           </div>
           <div class="filter-group">
             <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
-              <span>Слідкувати за:</span>
+              <span id="walker-filter-label">Слідкувати за:</span>
               <select id="walker-filter">
                 <option value="all">Усі мандрівники</option>
               </select>
             </label>
             <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
-              <span>Хроніка доби:</span>
+              <span id="time-filter-label">Хроніка доби:</span>
               <select id="time-filter">
                 <option value="all">Увесь час</option>
                 <option value="morning">Ранок (06–12)</option>
@@ -520,34 +548,34 @@
         </div>
 
         <div id="location-info" class="card" style="margin-top:12px;margin-bottom:0;">
-          <h3>Оберіть локацію на карті</h3>
-          <p style="margin:0;font-size:0.9rem;">Натисніть на будь-яку локацію замку, щоб переглянути завдання та цікавинки. Ім’я мандрівника рухається разом зі слідами, а при наведенні на ім’я або слід відкриваються деталі лише цієї локації.</p>
+          <h3 id="loc-info-title">Оберіть локацію на карті</h3>
+          <p id="loc-info-desc" style="margin:0;font-size:0.9rem;">Натисніть на будь-яку локацію замку, щоб переглянути завдання та цікавинки. Ім’я мандрівника рухається разом зі слідами, а при наведенні на ім’я або слід відкриваються деталі лише цієї локації.</p>
         </div>
       </div>
 
       <div class="side-panel">
         <div class="card">
-          <h3>👣 Новий маршрут</h3>
+          <h3 id="new-route-title">👣 Новий маршрут</h3>
           <div class="field">
-            <label>Обрані точки маршруту (натисніть на чіп, щоб переглянути/змінити відповідь):</label>
+            <label id="route-points-label">Обрані точки маршруту (натисніть на чіп, щоб переглянути/змінити відповідь):</label>
             <div id="route-preview" style="font-size:0.86rem;padding:6px 8px;background:#fffdf8;border-radius:8px;border:1px solid rgba(92,67,44,0.3);">Ще не обрано точок</div>
             <div id="route-step-chips" class="step-chips"></div>
           </div>
 
           <div class="field">
-            <label for="task-type">Активність (автоматично з обраної локації):</label>
+            <label for="task-type" id="task-type-label">Активність (автоматично з обраної локації):</label>
             <select id="task-type">
               <option value="meeting_mood">Велика зала: настрій дня</option>
               <option value="library_scroll">Бібліотека: корисна знахідка</option>
               <option value="quidditch_flight">Поле квідичу: розминка / снітч</option>
               <option value="owl_thanks">Совятник: подяка колезі</option>
-              <option value="potion_brew">Зілляваріння: рецепт</option>
+              <option value="potion_brew">Зілляваріння: рецепт (+5 за «кава» + «баг»)</option>
               <option value="room_mood">Виручай-кімната: ідея або пауза</option>
             </select>
           </div>
 
           <div class="field">
-            <label for="trail-note">Відповідь до завдання / Нотатка / Інгредієнти:</label>
+            <label for="trail-note" id="trail-note-label">Відповідь до завдання / Нотатка / Інгредієнти:</label>
             <div style="display:flex;gap:6px;">
               <input type="text" id="trail-note" maxlength="200" placeholder="Напишіть відповідь для поточної локації..." />
               <button class="btn ghost-btn" id="save-step-note-btn" type="button" style="white-space:nowrap;">Зберегти</button>
@@ -558,7 +586,7 @@
 
           <div class="field" style="display:flex;align-items:center;gap:8px;">
             <input type="checkbox" id="cloak-toggle" />
-            <label for="cloak-toggle" style="margin:0;">Під мантією-невидимкою</label>
+            <label for="cloak-toggle" id="cloak-label" style="margin:0;">Під мантією-невидимкою</label>
           </div>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -566,7 +594,7 @@
             <button class="btn ghost-btn" id="ghost-race-btn" type="button">👻 Привид маршруту</button>
           </div>
 
-          <div class="ghost-guide">
+          <div class="ghost-guide" id="ghost-guide-box">
             <b>Як працює «Привид маршруту»:</b> запускає сліди попереднього маршруту (з 2+ локацій) і автоматично вмикає запис вашого шляху. Клікайте по локаціях слідом за привидом або своїм маршрутом, вписуйте відповіді й натисніть <b>«Завершити маршрут»</b>.
           </div>
 
@@ -574,12 +602,12 @@
         </div>
 
         <div class="card">
-          <h3>✨ Ехо перетинів</h3>
+          <h3 id="echo-title">✨ Ехо перетинів</h3>
           <div id="echo-list" style="font-size:0.86rem;">Завантаження...</div>
         </div>
 
         <div class="card" style="margin-bottom:0;">
-          <h3>📜 Останні прогулянки</h3>
+          <h3 id="recent-title">📜 Останні прогулянки</h3>
           <div id="recent-trails-list" style="max-height:250px;overflow-y:auto;">Завантаження...</div>
         </div>
       </div>
@@ -588,19 +616,259 @@
 
   <script>
     const APP_CONFIG = {
-      MAP_PASSPHRASE: 'урочисто присягаю не затівати нічого доброго',
+      MAP_PASSPHRASES: {
+        uk: 'Урочисто присягаю не затівати нічого доброго',
+        en: 'I solemnly swear that I am up to no good'
+      },
       AUDIO_VOLUME: 0.35,
       GOOGLE_CLIENT_ID: '430876820606-njbkt9d2s72lp9hq069qdoc3mtgqpbn7.apps.googleusercontent.com',
       APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzii1A84oi_jlhPeW-6o3vbVdV833t82RJ8sxpSIvl0dY93GQWViy81zPSgWd5yuMH4lQ/exec'
     };
 
+    const I18N = {
+      uk: {
+        pageTitle: 'Карта Мародерів — Гоґвортс',
+        brandTitle: 'Карта Мародерів — Гоґвортс',
+        lockTitle: '📜 Карта Мародерів',
+        lockQuote: '«Панове Місяць, Хвосторіг, Бродяга та Рогач не відкриють пергамент, доки не пролунає таємна фраза...»',
+        passphrasePlaceholder: 'Введіть фразу-пароль (підказка: Урочисто присягаю...)',
+        unlockBtn: 'Проявити чорнила на пергаменті',
+        lockError: 'Пергамент не піддається. Спробуйте ще раз.',
+        langBtnLabel: '🌐 EN',
+        musicOn: '🔊 Музика',
+        musicOff: '🔇 Без звуку',
+        sealBtn: '🪄 Шкоди заподіяно',
+        logoutBtn: 'Вийти',
+        houses: {
+          gryffindor: 'Ґрифіндор',
+          slytherin: 'Слизерин',
+          ravenclaw: 'Рейвенклов',
+          hufflepuff: 'Гафелпаф'
+        },
+        replayBtn: '👣 Програти сліди',
+        recordStartBtn: 'Пройти маршрут',
+        recordStopBtn: 'Зупинити маршрут',
+        walkerFilterLabel: 'Слідкувати за:',
+        allWalkers: 'Усі мандрівники',
+        timeFilterLabel: 'Хроніка доби:',
+        timeAll: 'Увесь час',
+        timeMorning: 'Ранок (06–12)',
+        timeDay: 'День (12–18)',
+        timeEvening: 'Вечір / Ніч (18–06)',
+        locInfoTitle: 'Оберіть локацію на карті',
+        locInfoDesc: 'Натисніть на будь-яку локацію замку, щоб переглянути завдання та цікавинки. Ім’я мандрівника рухається разом зі слідами, а при наведенні на ім’я або слід відкриваються деталі лише цієї локації.',
+        taskPrefix: 'Завдання:',
+        triviaPrefix: 'Цікавинка:',
+        newRouteTitle: '👣 Новий маршрут',
+        routePointsLabel: 'Обрані точки маршруту (натисніть на чіп, щоб переглянути/змінити відповідь):',
+        noPointsSelected: 'Ще не обрано точок',
+        taskTypeLabel: 'Активність (автоматично з обраної локації):',
+        taskOptions: {
+          meeting_mood: 'Велика зала: настрій дня',
+          library_scroll: 'Бібліотека: корисна знахідка',
+          quidditch_flight: 'Поле квідичу: розминка / снітч',
+          owl_thanks: 'Совятник: подяка колезі',
+          potion_brew: 'Зілляваріння: рецепт (+5 за «кава» + «баг»)',
+          room_mood: 'Виручай-кімната: ідея або пауза'
+        },
+        trailNoteLabel: 'Відповідь до завдання / Нотатка / Інгредієнти:',
+        trailNotePlaceholder: 'Напишіть відповідь для поточної локації...',
+        saveBtn: 'Зберегти',
+        savedAnswersHeader: 'Збережені відповіді по локаціях:',
+        notFilled: 'не заповнено',
+        cloakLabel: 'Під мантією-невидимкою',
+        cloakBadge: '🧥 Мантія-невидимка',
+        unknownWalker: 'Мандрівник',
+        submitBtn: 'Завершити маршрут',
+        submittingBtn: 'Надсилаємо...',
+        ghostRaceBtn: '👻 Привид маршруту',
+        ghostGuideHtml: '<b>Як працює «Привид маршруту»:</b> запускає сліди попереднього маршруту (з 2+ локацій) і автоматично вмикає запис вашого шляху. Клікайте по локаціях слідом за привидом або своїм маршрутом, вписуйте відповіді й натисніть <b>«Завершити маршрут»</b>.',
+        echoTitle: '✨ Ехо перетинів',
+        recentTitle: '📜 Останні прогулянки',
+        loading: 'Завантаження...',
+        noEchoes: 'Перетинів різних факультетів поки немає.',
+        echoCrossed: 'перетнулися',
+        echoAnd: 'та',
+        noTrailsFilter: 'Записів за цим фільтром немає.',
+        noStepNote: '<i>Відповідь для цієї локації не записана</i>',
+        statusLoggedOut: 'Ви вийшли з акаунта Google.',
+        statusHouseSet: 'Факультет закріплено: ',
+        statusClickLocations: 'Клікайте по локаціях на карті, пишіть відповідь і завершіть маршрут.',
+        statusRecordingStopped: 'Запис зупинено.',
+        statusNoGhostRoute: 'Немає збереженого маршруту для забігу з привидом.',
+        statusGhostRunning: 'Привид маршруту розмірено крокує замком — спробуйте повторити шлях!',
+        statusNeedGoogle: 'Увійдіть через корпоративний Google.',
+        statusNeedPoint: 'Оберіть принаймні одну точку маршруту.',
+        statusNeedRecordFirst: 'Спочатку натисніть «Пройти маршрут» і оберіть локацію на карті.',
+        statusSavedFor: (loc, val) => `✓ Збережено для «${loc}»: «${val}»`,
+        statusAutosavedFor: (loc) => `✓ Автозбережено для «${loc}»`,
+        statusPromptFor: (loc) => `Введіть відповідь для локації «${loc}»`,
+        statusTrailSuccess: (pts, left) => `Маршрут зафіксовано! Бали: +${pts} (балових маршрутів сьогодні залишилось: ${left}).`,
+        statusErrorPrefix: 'Помилка: ',
+        statusSaveFailed: 'не вдалося зберегти',
+        statusConfigMissing: 'Вкажіть APPS_SCRIPT_URL і GOOGLE_CLIENT_ID у index.html.',
+        statusLoadError: 'Помилка завантаження',
+        statusNetError: 'Помилка з’єднання з Google Apps Script.',
+        easterEgg: '👣 Підозрілі відбитки на камені: «Хтось знову запустив тест у п’ятницю ввечері!».',
+        nodes: {
+          quidditch: {
+            name: 'Поле квідичу',
+            task: 'Зробіть розминку або коротку прогулянку та відмітьте снітч.',
+            trivia: 'Вітер над полем іноді змінює траєкторію польоту.'
+          },
+          library: {
+            name: 'Бібліотека',
+            task: 'Поділіться корисною порадою або посиланням.',
+            trivia: 'У Забороненій секції полиці часом міняються місцями.'
+          },
+          great_hall: {
+            name: 'Велика зала',
+            task: 'Опишіть одним словом настрій дня.',
+            trivia: 'Стеля зали відображає настрій замку.'
+          },
+          potions: {
+            name: 'Підземелля зілляваріння',
+            task: 'Вкажіть теги зілля. Слова «кава» та «баг» дають +5 бонусних балів.',
+            trivia: 'У підземеллі завжди прохолодно й пахне травами.'
+          },
+          room_of_requirement: {
+            name: 'Виручай-кімната',
+            task: 'Зайдіть за свіжою ідеєю або спокійною паузою.',
+            trivia: 'Двері з’являються лише тоді, коли потрібно.'
+          },
+          owlery: {
+            name: 'Совятник',
+            task: 'Передайте вдячність колезі з іншого проєкту.',
+            trivia: 'Сови доставляють повідомлення між командами.'
+          }
+        }
+      },
+      en: {
+        pageTitle: 'The Marauder’s Map — Hogwarts',
+        brandTitle: 'The Marauder’s Map — Hogwarts',
+        lockTitle: '📜 The Marauder’s Map',
+        lockQuote: '“Messrs Moony, Wormtail, Padfoot and Prongs will not reveal the parchment until the secret phrase is spoken...”',
+        passphrasePlaceholder: 'Enter the passphrase (hint: I solemnly swear...)',
+        unlockBtn: 'Reveal Ink on the Parchment',
+        lockError: 'The parchment stays blank. Please try again.',
+        langBtnLabel: '🌐 UA',
+        musicOn: '🔊 Music',
+        musicOff: '🔇 Muted',
+        sealBtn: '🪄 Mischief Managed',
+        logoutBtn: 'Sign out',
+        houses: {
+          gryffindor: 'Gryffindor',
+          slytherin: 'Slytherin',
+          ravenclaw: 'Ravenclaw',
+          hufflepuff: 'Hufflepuff'
+        },
+        replayBtn: '👣 Replay Footsteps',
+        recordStartBtn: 'Walk a Route',
+        recordStopBtn: 'Stop Route',
+        walkerFilterLabel: 'Follow:',
+        allWalkers: 'All travelers',
+        timeFilterLabel: 'Time of day:',
+        timeAll: 'All day',
+        timeMorning: 'Morning (06–12)',
+        timeDay: 'Afternoon (12–18)',
+        timeEvening: 'Evening / Night (18–06)',
+        locInfoTitle: 'Select a location on the map',
+        locInfoDesc: 'Click any castle location to view its task and trivia. Each traveler’s name moves with their footsteps, and hovering over a name or footprint reveals details for that specific stop only.',
+        taskPrefix: 'Task:',
+        triviaPrefix: 'Trivia:',
+        newRouteTitle: '👣 New Route',
+        routePointsLabel: 'Selected route stops (click a chip to view or edit its answer):',
+        noPointsSelected: 'No stops selected yet',
+        taskTypeLabel: 'Activity (auto-selected from location):',
+        taskOptions: {
+          meeting_mood: 'Great Hall: mood of the day',
+          library_scroll: 'Library: helpful find',
+          quidditch_flight: 'Quidditch Pitch: warm-up / snitch',
+          owl_thanks: 'Owlery: thank a teammate',
+          potion_brew: 'Potions: brew tags (+5 for "coffee" + "bug")',
+          room_mood: 'Room of Requirement: idea or break'
+        },
+        trailNoteLabel: 'Task Answer / Note / Ingredients:',
+        trailNotePlaceholder: 'Write your answer for the current stop...',
+        saveBtn: 'Save',
+        savedAnswersHeader: 'Saved answers by stop:',
+        notFilled: 'not filled',
+        cloakLabel: 'Under Invisibility Cloak',
+        cloakBadge: '🧥 Invisibility Cloak',
+        unknownWalker: 'Traveler',
+        submitBtn: 'Finish Route',
+        submittingBtn: 'Submitting...',
+        ghostRaceBtn: '👻 Ghost Route',
+        ghostGuideHtml: '<b>How “Ghost Route” works:</b> replays a previous multi-stop route and turns on route recording automatically. Click locations along the path, enter your answers, and click <b>“Finish Route”</b>.',
+        echoTitle: '✨ Crossing Echoes',
+        recentTitle: '📜 Recent Walks',
+        loading: 'Loading...',
+        noEchoes: 'No cross-house intersections yet.',
+        echoCrossed: 'crossed paths with',
+        echoAnd: 'and',
+        noTrailsFilter: 'No walks match this filter.',
+        noStepNote: '<i>No answer recorded for this stop</i>',
+        statusLoggedOut: 'Signed out of Google.',
+        statusHouseSet: 'House assigned: ',
+        statusClickLocations: 'Click locations on the map, enter your answers, and finish the route.',
+        statusRecordingStopped: 'Route recording stopped.',
+        statusNoGhostRoute: 'No saved multi-stop route available for a ghost run.',
+        statusGhostRunning: 'A route ghost is pacing through the castle — try following along!',
+        statusNeedGoogle: 'Please sign in with your corporate Google account.',
+        statusNeedPoint: 'Select at least one route stop first.',
+        statusNeedRecordFirst: 'Click “Walk a Route” and select a location on the map first.',
+        statusSavedFor: (loc, val) => `✓ Saved for “${loc}”: “${val}”`,
+        statusAutosavedFor: (loc) => `✓ Auto-saved for “${loc}”`,
+        statusPromptFor: (loc) => `Enter an answer for “${loc}”`,
+        statusTrailSuccess: (pts, left) => `Route recorded! Points: +${pts} (bonus routes left today: ${left}).`,
+        statusErrorPrefix: 'Error: ',
+        statusSaveFailed: 'could not save',
+        statusConfigMissing: 'Set APPS_SCRIPT_URL and GOOGLE_CLIENT_ID in index.html.',
+        statusLoadError: 'Failed to load data',
+        statusNetError: 'Connection error with Google Apps Script.',
+        easterEgg: '👣 Suspicious footprints on the stone: “Someone ran tests on Friday evening again!”.',
+        nodes: {
+          quidditch: {
+            name: 'Quidditch Pitch',
+            task: 'Take a quick stretch or walk and spot the snitch.',
+            trivia: 'Breezes above the pitch sometimes shift flight paths.'
+          },
+          library: {
+            name: 'Library',
+            task: 'Share a useful tip or link.',
+            trivia: 'In the Restricted Section, shelves occasionally rearrange themselves.'
+          },
+          great_hall: {
+            name: 'Great Hall',
+            task: 'Describe your day’s mood in one word.',
+            trivia: 'The ceiling reflects the mood of the castle.'
+          },
+          potions: {
+            name: 'Potions Dungeon',
+            task: 'Add potion tags. Words “coffee” and “bug” grant +5 bonus points.',
+            trivia: 'The dungeons stay cool and smell of herbs.'
+          },
+          room_of_requirement: {
+            name: 'Room of Requirement',
+            task: 'Drop in for a fresh idea or a calm pause.',
+            trivia: 'The door appears only when you need it.'
+          },
+          owlery: {
+            name: 'Owlery',
+            task: 'Send a thank-you note to a colleague from another project.',
+            trivia: 'Owls carry messages between teams.'
+          }
+        }
+      }
+    };
+
     const NODES = {
-      quidditch: { name: 'Поле квідичу', taskType: 'quidditch_flight', x: 185, y: 190, task: 'Зробіть розминку або коротку прогулянку та відмітьте снітч.', trivia: 'Вітер над полем іноді змінює траєкторію польоту.' },
-      library: { name: 'Бібліотека', taskType: 'library_scroll', x: 255, y: 300, task: 'Поділіться корисною порадою або посиланням.', trivia: 'У Забороненій секції полиці часом міняються місцями.' },
-      great_hall: { name: 'Велика зала', taskType: 'meeting_mood', x: 260, y: 510, task: 'Опишіть одним словом настрій дня.', trivia: 'Стеля зали відображає настрій замку.' },
-      potions: { name: 'Підземелля зілляваріння', taskType: 'potion_brew', x: 755, y: 145, task: 'Вкажіть теги зілля.', trivia: 'У підземеллі завжди прохолодно й пахне травами.' },
-      room_of_requirement: { name: 'Виручай-кімната', taskType: 'room_mood', x: 760, y: 215, task: 'Зайдіть за свіжою ідеєю або спокійною паузою.', trivia: 'Двері з’являються лише тоді, коли потрібно.' },
-      owlery: { name: 'Совятник', taskType: 'owl_thanks', x: 755, y: 405, task: 'Передайте вдячність колезі з іншого проєкту.', trivia: 'Сови доставляють повідомлення між командами.' }
+      quidditch: { taskType: 'quidditch_flight', x: 185, y: 190 },
+      library: { taskType: 'library_scroll', x: 255, y: 300 },
+      great_hall: { taskType: 'meeting_mood', x: 260, y: 510 },
+      potions: { taskType: 'potion_brew', x: 755, y: 145 },
+      room_of_requirement: { taskType: 'room_mood', x: 760, y: 215 },
+      owlery: { taskType: 'owl_thanks', x: 755, y: 405 }
     };
 
     const HOUSE_COLORS = {
@@ -610,14 +878,8 @@
       hufflepuff: '#d49b1a'
     };
 
-    const HOUSE_LABELS = {
-      gryffindor: 'Ґрифіндор',
-      slytherin: 'Слизерин',
-      ravenclaw: 'Рейвенклов',
-      hufflepuff: 'Гафелпаф'
-    };
-
     const state = {
+      lang: localStorage.getItem('hp_map_lang') === 'en' ? 'en' : 'uk',
       unlocked: sessionStorage.getItem('hp_map_unlocked') === '1',
       isMuted: false,
       idToken: sessionStorage.getItem('hp_id_token') || '',
@@ -628,11 +890,135 @@
       isSubmitting: false,
       draftRoute: [],
       activeStepIdx: -1,
+      selectedInfoNode: null,
       recordStartTime: 0,
       houseFilter: null,
       walkerFilter: 'all',
       playbackTimers: []
     };
+
+    function t() {
+      return I18N[state.lang] || I18N.uk;
+    }
+
+    function getExpectedPassphrase() {
+      const phrases = APP_CONFIG.MAP_PASSPHRASES || {};
+      return phrases[state.lang] || phrases.uk || '';
+    }
+
+    function getNodeName(nodeId) {
+      const dict = t().nodes;
+      return (dict && dict[nodeId] && dict[nodeId].name) || nodeId;
+    }
+
+    function getHouseLabel(house) {
+      return (t().houses && t().houses[house]) || house;
+    }
+
+    function applyLanguageUI() {
+      const tr = t();
+      document.documentElement.lang = state.lang === 'en' ? 'en' : 'uk';
+      document.title = tr.pageTitle;
+
+      document.getElementById('lock-lang-uk').classList.toggle('active', state.lang === 'uk');
+      document.getElementById('lock-lang-en').classList.toggle('active', state.lang === 'en');
+
+      document.getElementById('brand-title').textContent = tr.brandTitle;
+      document.getElementById('lock-title').textContent = tr.lockTitle;
+      document.getElementById('lock-quote').textContent = tr.lockQuote;
+      document.getElementById('passphrase-input').placeholder = tr.passphrasePlaceholder;
+      document.getElementById('unlock-btn').textContent = tr.unlockBtn;
+
+      document.getElementById('lang-toggle-btn').textContent = tr.langBtnLabel;
+      document.getElementById('mute-toggle-btn').textContent = state.isMuted ? tr.musicOff : tr.musicOn;
+      document.getElementById('seal-map-btn').textContent = tr.sealBtn;
+      document.getElementById('logout-btn').textContent = tr.logoutBtn;
+
+      document.querySelectorAll('.house-name-label').forEach(el => {
+        const h = el.dataset.house;
+        if (h) el.textContent = getHouseLabel(h);
+      });
+
+      const houseSelect = document.getElementById('user-house-select');
+      if (houseSelect) {
+        Array.from(houseSelect.options).forEach(opt => {
+          opt.textContent = getHouseLabel(opt.value);
+        });
+      }
+
+      document.getElementById('replay-btn').textContent = tr.replayBtn;
+      document.getElementById('record-toggle-btn').textContent = state.isRecording ? tr.recordStopBtn : tr.recordStartBtn;
+      document.getElementById('walker-filter-label').textContent = tr.walkerFilterLabel;
+
+      const walkerSelect = document.getElementById('walker-filter');
+      if (walkerSelect && walkerSelect.options.length > 0) {
+        walkerSelect.options[0].textContent = tr.allWalkers;
+      }
+
+      document.getElementById('time-filter-label').textContent = tr.timeFilterLabel;
+      const timeSelect = document.getElementById('time-filter');
+      if (timeSelect) {
+        const mapTime = {
+          all: tr.timeAll,
+          morning: tr.timeMorning,
+          day: tr.timeDay,
+          evening: tr.timeEvening
+        };
+        Array.from(timeSelect.options).forEach(opt => {
+          if (mapTime[opt.value]) opt.textContent = mapTime[opt.value];
+        });
+      }
+
+      if (state.selectedInfoNode && tr.nodes[state.selectedInfoNode]) {
+        const info = tr.nodes[state.selectedInfoNode];
+        document.getElementById('location-info').innerHTML = `
+          <h3>${escapeHtml(info.name)}</h3>
+          <p style="margin:0 0 5px;font-size:0.9rem;"><b>${escapeHtml(tr.taskPrefix)}</b> ${escapeHtml(info.task)}</p>
+          <p style="margin:0;font-size:0.84rem;color:#5c432c;"><b>${escapeHtml(tr.triviaPrefix)}</b> ${escapeHtml(info.trivia)}</p>
+        `;
+      } else {
+        document.getElementById('location-info').innerHTML = `
+          <h3>${escapeHtml(tr.locInfoTitle)}</h3>
+          <p style="margin:0;font-size:0.9rem;">${escapeHtml(tr.locInfoDesc)}</p>
+        `;
+      }
+
+      document.getElementById('new-route-title').textContent = tr.newRouteTitle;
+      document.getElementById('route-points-label').textContent = tr.routePointsLabel;
+      document.getElementById('task-type-label').textContent = tr.taskTypeLabel;
+
+      const taskSelect = document.getElementById('task-type');
+      if (taskSelect) {
+        Array.from(taskSelect.options).forEach(opt => {
+          if (tr.taskOptions[opt.value]) opt.textContent = tr.taskOptions[opt.value];
+        });
+      }
+
+      document.getElementById('trail-note-label').textContent = tr.trailNoteLabel;
+      document.getElementById('trail-note').placeholder = tr.trailNotePlaceholder;
+      document.getElementById('save-step-note-btn').textContent = tr.saveBtn;
+      document.getElementById('cloak-label').textContent = tr.cloakLabel;
+      document.getElementById('submit-trail-btn').textContent = state.isSubmitting ? tr.submittingBtn : tr.submitBtn;
+      document.getElementById('ghost-race-btn').textContent = tr.ghostRaceBtn;
+      document.getElementById('ghost-guide-box').innerHTML = tr.ghostGuideHtml;
+      document.getElementById('echo-title').textContent = tr.echoTitle;
+      document.getElementById('recent-title').textContent = tr.recentTitle;
+
+      renderDraftRoute();
+      renderFilteredTrails();
+      playTrailsAnimation(getVisibleTrails());
+    }
+
+    function setLanguage(lang) {
+      state.lang = lang === 'en' ? 'en' : 'uk';
+      localStorage.setItem('hp_map_lang', state.lang);
+      document.getElementById('lock-error').textContent = '';
+      applyLanguageUI();
+    }
+
+    document.getElementById('lang-toggle-btn').addEventListener('click', () => {
+      setLanguage(state.lang === 'uk' ? 'en' : 'uk');
+    });
 
     function styleGoogleSignInButton() {
       const container = document.getElementById('g_id_signin');
@@ -666,8 +1052,8 @@
     }
 
     function getWalkerDisplayName(trail) {
-      if (trail.cloak) return '🧥 Мантія-невидимка';
-      return trail.name || trail.email || 'Мандрівник';
+      if (trail.cloak) return t().cloakBadge;
+      return trail.name || trail.email || t().unknownWalker;
     }
 
     function populateWalkerFilter() {
@@ -675,14 +1061,19 @@
       const prevVal = state.walkerFilter;
       const walkersMap = new Map();
 
-      state.trails.forEach(t => {
-        const key = getWalkerKey(t);
+      state.trails.forEach(tItem => {
+        const key = getWalkerKey(tItem);
         if (!walkersMap.has(key)) {
-          walkersMap.set(key, getWalkerDisplayName(t));
+          walkersMap.set(key, getWalkerDisplayName(tItem));
         }
       });
 
-      select.innerHTML = '<option value="all">Усі мандрівники</option>';
+      select.innerHTML = '';
+      const allOpt = document.createElement('option');
+      allOpt.value = 'all';
+      allOpt.textContent = t().allWalkers;
+      select.appendChild(allOpt);
+
       walkersMap.forEach((label, key) => {
         const opt = document.createElement('option');
         opt.value = key;
@@ -728,7 +1119,7 @@
           audio.play().catch(() => {});
         }
       }
-      document.getElementById('mute-toggle-btn').textContent = state.isMuted ? '🔇 Без звуку' : '🔊 Музика';
+      document.getElementById('mute-toggle-btn').textContent = state.isMuted ? t().musicOff : t().musicOn;
     });
 
     function normalizePhrase(str) {
@@ -740,7 +1131,7 @@
       const inputEl = document.getElementById('passphrase-input');
       const errEl = document.getElementById('lock-error');
       const entered = normalizePhrase(inputEl ? inputEl.value : '');
-      const expected = normalizePhrase(APP_CONFIG.MAP_PASSPHRASE);
+      const expected = normalizePhrase(getExpectedPassphrase());
 
       if (entered === expected) {
         state.unlocked = true;
@@ -748,7 +1139,7 @@
         if (errEl) errEl.textContent = '';
         syncLockScreen(true);
       } else {
-        if (errEl) errEl.textContent = 'Пергамент не піддається. Спробуйте ще раз.';
+        if (errEl) errEl.textContent = t().lockError;
       }
       return false;
     }
@@ -790,7 +1181,7 @@
         size: 'medium',
         text: 'signin_with',
         shape: 'pill',
-        locale: 'uk'
+        locale: state.lang === 'en' ? 'en' : 'uk'
       });
       setTimeout(styleGoogleSignInButton, 150);
     }
@@ -818,7 +1209,7 @@
       state.idToken = '';
       sessionStorage.removeItem('hp_id_token');
       applyUserUI(null);
-      setStatus('Ви вийшли з акаунта Google.');
+      setStatus(t().statusLoggedOut);
     });
 
     document.getElementById('user-house-select').addEventListener('change', async (e) => {
@@ -826,7 +1217,7 @@
       const house = e.target.value;
       const res = await postToScript({ action: 'update_house', idToken: state.idToken, house });
       if (res.ok) {
-        setStatus('Факультет закріплено: ' + HOUSE_LABELS[house]);
+        setStatus(t().statusHouseSet + getHouseLabel(house));
         await loadMapData();
       }
     });
@@ -840,14 +1231,12 @@
       const step = state.draftRoute[state.activeStepIdx];
       const val = document.getElementById('trail-note').value.trim();
       step.note = val;
-      const locName = NODES[step.node] ? NODES[step.node].name : step.node;
+      const locName = getNodeName(step.node);
       const fb = document.getElementById('step-save-feedback');
       if (val) {
-        fb.textContent = showFeedback
-          ? `✓ Збережено для «${locName}»: «${val}»`
-          : `✓ Автозбережено для «${locName}»`;
+        fb.textContent = showFeedback ? t().statusSavedFor(locName, val) : t().statusAutosavedFor(locName);
       } else {
-        fb.textContent = `Введіть відповідь для локації «${locName}»`;
+        fb.textContent = t().statusPromptFor(locName);
       }
       renderDraftRoute();
     }
@@ -862,16 +1251,16 @@
       }
       document.getElementById('trail-note').value = step.note || '';
       document.getElementById('trail-note').focus();
-      const locName = nodeInfo ? nodeInfo.name : step.node;
+      const locName = getNodeName(step.node);
       document.getElementById('step-save-feedback').textContent = step.note
-        ? `✓ Збережено для «${locName}»: «${step.note}»`
-        : `Введіть відповідь для локації «${locName}»`;
+        ? t().statusSavedFor(locName, step.note)
+        : t().statusPromptFor(locName);
       renderDraftRoute();
     }
 
     document.getElementById('save-step-note-btn').addEventListener('click', () => {
       if (state.activeStepIdx < 0) {
-        document.getElementById('step-save-feedback').textContent = 'Спочатку натисніть «Пройти маршрут» і оберіть локацію на карті.';
+        document.getElementById('step-save-feedback').textContent = t().statusNeedRecordFirst;
         return;
       }
       commitCurrentStepNote(true);
@@ -900,16 +1289,19 @@
     });
 
     function handleNodeClick(nodeId) {
-      const info = NODES[nodeId];
-      if (!info) return;
+      const baseNode = NODES[nodeId];
+      const tr = t();
+      const info = tr.nodes[nodeId];
+      if (!baseNode || !info) return;
+      state.selectedInfoNode = nodeId;
       document.getElementById('location-info').innerHTML = `
-        <h3>${info.name}</h3>
-        <p style="margin:0 0 5px;font-size:0.9rem;"><b>Завдання:</b> ${info.task}</p>
-        <p style="margin:0;font-size:0.84rem;color:#5c432c;"><b>Цікавинка:</b> ${info.trivia}</p>
+        <h3>${escapeHtml(info.name)}</h3>
+        <p style="margin:0 0 5px;font-size:0.9rem;"><b>${escapeHtml(tr.taskPrefix)}</b> ${escapeHtml(info.task)}</p>
+        <p style="margin:0;font-size:0.84rem;color:#5c432c;"><b>${escapeHtml(tr.triviaPrefix)}</b> ${escapeHtml(info.trivia)}</p>
       `;
 
-      if (info.taskType) {
-        document.getElementById('task-type').value = info.taskType;
+      if (baseNode.taskType) {
+        document.getElementById('task-type').value = baseNode.taskType;
       }
 
       if (state.isRecording) {
@@ -922,12 +1314,13 @@
     }
 
     function renderDraftRoute() {
+      const tr = t();
       const el = document.getElementById('route-preview');
       const chipsEl = document.getElementById('route-step-chips');
       const summaryBox = document.getElementById('saved-answers-summary');
 
       if (!state.draftRoute.length) {
-        el.textContent = 'Ще не обрано точок';
+        el.textContent = tr.noPointsSelected;
         chipsEl.innerHTML = '';
         summaryBox.style.display = 'none';
         summaryBox.innerHTML = '';
@@ -935,22 +1328,22 @@
       }
 
       el.textContent = state.draftRoute
-        .map(s => (NODES[s.node] ? NODES[s.node].name : s.node))
+        .map(s => getNodeName(s.node))
         .join(' → ');
 
       chipsEl.innerHTML = state.draftRoute
         .map((s, i) => {
-          const nName = NODES[s.node] ? NODES[s.node].name : s.node;
+          const nName = getNodeName(s.node);
           const hasNote = Boolean(s.note && s.note.trim());
-          return `<button type="button" class="step-chip ${i === state.activeStepIdx ? 'active' : ''}" onclick="selectDraftStep(${i})">${i + 1}. ${nName}${hasNote ? ' ✓' : ''}</button>`;
+          return `<button type="button" class="step-chip ${i === state.activeStepIdx ? 'active' : ''}" onclick="selectDraftStep(${i})">${i + 1}. ${escapeHtml(nName)}${hasNote ? ' ✓' : ''}</button>`;
         })
         .join('');
 
       summaryBox.style.display = 'block';
-      summaryBox.innerHTML = '<b>Збережені відповіді по локаціях:</b>' + state.draftRoute
+      summaryBox.innerHTML = `<b>${escapeHtml(tr.savedAnswersHeader)}</b>` + state.draftRoute
         .map((s, i) => {
-          const nName = NODES[s.node] ? NODES[s.node].name : s.node;
-          const ans = s.note && s.note.trim() ? escapeHtml(s.note.trim()) : '<span style="opacity:0.6">не заповнено</span>';
+          const nName = getNodeName(s.node);
+          const ans = s.note && s.note.trim() ? escapeHtml(s.note.trim()) : `<span style="opacity:0.6">${escapeHtml(tr.notFilled)}</span>`;
           return `<div class="saved-answer-row">${i + 1}. <b>${escapeHtml(nName)}:</b> ${ans}</div>`;
         })
         .join('');
@@ -965,18 +1358,19 @@
         document.getElementById('trail-note').value = '';
         document.getElementById('step-save-feedback').textContent = '';
         renderDraftRoute();
-        setStatus('Клікайте по локаціях на карті, пишіть відповідь і завершіть маршрут.');
+        setStatus(t().statusClickLocations);
       } else {
-        setStatus('Запис зупинено.');
+        setStatus(t().statusRecordingStopped);
       }
+      document.getElementById('record-toggle-btn').textContent = state.isRecording ? t().recordStopBtn : t().recordStartBtn;
       document.getElementById('record-toggle-btn').classList.toggle('active', state.isRecording);
     });
 
     document.getElementById('ghost-race-btn').addEventListener('click', () => {
-      const candidates = getVisibleTrails().filter(t => Array.isArray(t.route) && t.route.length >= 2);
-      const sample = candidates[0] || state.trails.find(t => Array.isArray(t.route) && t.route.length >= 2);
+      const candidates = getVisibleTrails().filter(trItem => Array.isArray(trItem.route) && trItem.route.length >= 2);
+      const sample = candidates[0] || state.trails.find(trItem => Array.isArray(trItem.route) && trItem.route.length >= 2);
       if (!sample) {
-        setStatus('Немає збереженого маршруту для забігу з привидом.');
+        setStatus(t().statusNoGhostRoute);
         return;
       }
       state.isRecording = true;
@@ -984,20 +1378,22 @@
       state.activeStepIdx = -1;
       state.recordStartTime = Date.now();
       renderDraftRoute();
+      document.getElementById('record-toggle-btn').textContent = t().recordStopBtn;
       document.getElementById('record-toggle-btn').classList.add('active');
       animateFootstepsTrail(sample, 0.55);
-      setStatus('Привид маршруту розмірено крокує замком — спробуйте повторити шлях!');
+      setStatus(t().statusGhostRunning);
     });
 
     document.getElementById('submit-trail-btn').addEventListener('click', async () => {
       if (state.isSubmitting) return;
+      const tr = t();
 
       if (!state.idToken) {
-        setStatus('Увійдіть через корпоративний Google.');
+        setStatus(tr.statusNeedGoogle);
         return;
       }
       if (!state.draftRoute.length) {
-        setStatus('Оберіть принаймні одну точку маршруту.');
+        setStatus(tr.statusNeedPoint);
         return;
       }
 
@@ -1006,7 +1402,7 @@
       const submitBtn = document.getElementById('submit-trail-btn');
       state.isSubmitting = true;
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Надсилаємо...';
+      submitBtn.textContent = tr.submittingBtn;
 
       try {
         const cleanRoute = state.draftRoute.map(s => ({
@@ -1017,14 +1413,16 @@
 
         const combinedNote = cleanRoute
           .filter(s => s.note)
-          .map(s => `${NODES[s.node] ? NODES[s.node].name : s.node}: ${s.note}`)
+          .map(s => `${getNodeName(s.node)}: ${s.note}`)
           .join(' | ')
           .slice(0, 220);
 
         const taskType = document.getElementById('task-type').value;
         const cloak = document.getElementById('cloak-toggle').checked;
         const house = document.getElementById('user-house-select').value;
-        const bonusPotion = taskType === 'potion_brew' && /кава/i.test(combinedNote) && /баг/i.test(combinedNote);
+        const hasCoffee = /кава|coffee/i.test(combinedNote);
+        const hasBug = /баг|bug/i.test(combinedNote);
+        const bonusPotion = taskType === 'potion_brew' && hasCoffee && hasBug;
 
         const res = await postToScript({
           action: 'submit_trail',
@@ -1046,21 +1444,22 @@
           document.getElementById('trail-note').value = '';
           document.getElementById('step-save-feedback').textContent = '';
           renderDraftRoute();
+          document.getElementById('record-toggle-btn').textContent = tr.recordStartBtn;
           document.getElementById('record-toggle-btn').classList.remove('active');
-          setStatus(`Маршрут зафіксовано! Бали: +${res.pointsAwarded} (балових маршрутів сьогодні залишилось: ${res.dailyBonusTripsLeft}).`);
+          setStatus(tr.statusTrailSuccess(res.pointsAwarded, res.dailyBonusTripsLeft));
           await loadMapData();
         } else {
-          setStatus('Помилка: ' + (res.error || 'не вдалося зберегти'));
+          setStatus(tr.statusErrorPrefix + (res.error || tr.statusSaveFailed));
         }
       } finally {
         state.isSubmitting = false;
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Завершити маршрут';
+        submitBtn.textContent = t().submitBtn;
       }
     });
 
     function triggerEasterEgg() {
-      alert('👣 Підозрілі відбитки на камені: «Хтось знову запустив тест у п’ятницю ввечері!».');
+      alert(t().easterEgg);
     }
 
     function toggleHouseFilter(house) {
@@ -1081,11 +1480,11 @@
 
     function getVisibleTrails() {
       const tf = document.getElementById('time-filter').value;
-      return state.trails.filter(t => {
-        if (state.houseFilter && t.house !== state.houseFilter) return false;
-        if (state.walkerFilter && state.walkerFilter !== 'all' && getWalkerKey(t) !== state.walkerFilter) return false;
-        if (tf === 'all' || !t.timestampIso) return true;
-        const h = new Date(t.timestampIso).getHours();
+      return state.trails.filter(trItem => {
+        if (state.houseFilter && trItem.house !== state.houseFilter) return false;
+        if (state.walkerFilter && state.walkerFilter !== 'all' && getWalkerKey(trItem) !== state.walkerFilter) return false;
+        if (tf === 'all' || !trItem.timestampIso) return true;
+        const h = new Date(trItem.timestampIso).getHours();
         if (tf === 'morning') return h >= 6 && h < 12;
         if (tf === 'day') return h >= 12 && h < 18;
         return h >= 18 || h < 6;
@@ -1100,11 +1499,11 @@
 
     function computeEchoes(trails) {
       const byNode = {};
-      trails.forEach(t => {
-        const key = t.endNode || t.startNode;
+      trails.forEach(trItem => {
+        const key = trItem.endNode || trItem.startNode;
         if (!key || !NODES[key]) return;
         byNode[key] = byNode[key] || [];
-        byNode[key].push(t);
+        byNode[key].push(trItem);
       });
       const echoes = [];
       Object.entries(byNode).forEach(([nodeId, list]) => {
@@ -1113,10 +1512,10 @@
         if (emails.length >= 2 && houses.length >= 2) {
           echoes.push({
             nodeId,
-            nodeName: NODES[nodeId].name,
+            nodeName: getNodeName(nodeId),
             names: emails.slice(0, 2).map(em => {
               const found = list.find(x => x.email === em);
-              return (found && found.cloak) ? 'Мантія-невидимка' : (found ? found.name : em);
+              return found ? getWalkerDisplayName(found) : em;
             })
           });
         }
@@ -1136,6 +1535,7 @@
     }
 
     function renderFilteredTrails() {
+      const tr = t();
       const visible = getVisibleTrails();
       const echoes = computeEchoes(visible);
       const echoLayer = document.getElementById('echo-layer');
@@ -1156,26 +1556,26 @@
 
       const echoListEl = document.getElementById('echo-list');
       echoListEl.innerHTML = echoes.length
-        ? echoes.map(e => `<div class="trail-item echo"><b>${e.nodeName}</b>: перетнулися ${e.names.join(' та ')}.</div>`).join('')
-        : 'Перетинів різних факультетів поки немає.';
+        ? echoes.map(e => `<div class="trail-item echo"><b>${escapeHtml(e.nodeName)}</b>: ${escapeHtml(tr.echoCrossed)} ${escapeHtml(e.names.join(` ${tr.echoAnd} `))}.</div>`).join('')
+        : escapeHtml(tr.noEchoes);
 
       const listEl = document.getElementById('recent-trails-list');
       const items = [...visible].reverse().slice(0, 20);
       listEl.innerHTML = items.length
-        ? items.map(t => {
-            const name = getWalkerDisplayName(t);
-            const path = (t.route && t.route.length)
-              ? t.route.map(s => {
-                  const nName = NODES[s.node] ? NODES[s.node].name : s.node;
+        ? items.map(item => {
+            const name = getWalkerDisplayName(item);
+            const path = (item.route && item.route.length)
+              ? item.route.map(s => {
+                  const nName = getNodeName(s.node);
                   return s.note ? `${nName} (${escapeHtml(s.note)})` : nName;
                 }).join(' → ')
-              : (NODES[t.startNode] ? NODES[t.startNode].name : '');
-            return `<div class="trail-item" style="border-left-color:${HOUSE_COLORS[t.house] || '#7a5222'}">
-              <b>${name}</b> <span class="pill">${HOUSE_LABELS[t.house] || t.house}</span> <span class="pill">+${t.pointsAwarded}</span>
-              <div>${path}${(!t.route || !t.route.length) && t.note ? ' — <i>' + escapeHtml(t.note) + '</i>' : ''}</div>
+              : (item.startNode ? getNodeName(item.startNode) : '');
+            return `<div class="trail-item" style="border-left-color:${HOUSE_COLORS[item.house] || '#7a5222'}">
+              <b>${escapeHtml(name)}</b> <span class="pill">${escapeHtml(getHouseLabel(item.house))}</span> <span class="pill">+${escapeHtml(item.pointsAwarded)}</span>
+              <div>${path}${(!item.route || !item.route.length) && item.note ? ' — <i>' + escapeHtml(item.note) + '</i>' : ''}</div>
             </div>`;
           }).join('')
-        : 'Записів за цим фільтром немає.';
+        : escapeHtml(tr.noTrailsFilter);
     }
 
     function showSingleLocationTooltip(clientX, clientY, walkerName, houseLabel, nodeName, stepNote) {
@@ -1183,7 +1583,7 @@
       const frame = document.getElementById('map-frame').getBoundingClientRect();
       const answerText = stepNote && stepNote.trim()
         ? escapeHtml(stepNote.trim())
-        : '<i>Відповідь для цієї локації не записана</i>';
+        : t().noStepNote;
 
       tip.innerHTML = `
         <div><b>${escapeHtml(walkerName)}</b> <span style="opacity:0.8">(${escapeHtml(houseLabel)})</span></div>
@@ -1313,8 +1713,8 @@
     function buildLocationHoverMeta(trail, stepObj) {
       return {
         walkerName: getWalkerDisplayName(trail),
-        houseLabel: HOUSE_LABELS[trail.house] || trail.house,
-        nodeName: NODES[stepObj.node] ? NODES[stepObj.node].name : stepObj.node,
+        houseLabel: getHouseLabel(trail.house),
+        nodeName: getNodeName(stepObj.node),
         stepNote: stepObj.note || ''
       };
     }
@@ -1346,10 +1746,9 @@
         const b = NODES[route[i + 1].node];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy);
         const headingDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
 
-        const numSteps = Math.max(4, Math.min(16, Math.round(dist / 26)));
+        const numSteps = Math.max(4, Math.min(16, Math.round(Math.hypot(dx, dy) / 26)));
         const stepIntervalMs = 560 / pace;
         const metaA = buildLocationHoverMeta(trail, route[i]);
         const metaB = buildLocationHoverMeta(trail, route[i + 1]);
@@ -1387,15 +1786,15 @@
       document.getElementById('footprints-layer').innerHTML = '';
       document.getElementById('walker-labels-layer').innerHTML = '';
       hideStepTooltip();
-      trails.slice(-5).forEach((tr, i) => {
-        const t = setTimeout(() => animateFootstepsTrail(tr, 1), i * 1400);
-        state.playbackTimers.push(t);
+      trails.slice(-5).forEach((trItem, i) => {
+        const timer = setTimeout(() => animateFootstepsTrail(trItem, 1), i * 1400);
+        state.playbackTimers.push(timer);
       });
     }
 
     async function postToScript(payload) {
       if (!APP_CONFIG.APPS_SCRIPT_URL.startsWith('https://')) {
-        return { ok: false, error: 'Не вказано APPS_SCRIPT_URL' };
+        return { ok: false, error: t().statusConfigMissing };
       }
       const resp = await fetch(APP_CONFIG.APPS_SCRIPT_URL, {
         method: 'POST',
@@ -1407,7 +1806,7 @@
 
     async function loadMapData() {
       if (!APP_CONFIG.APPS_SCRIPT_URL.startsWith('https://')) {
-        setStatus('Вкажіть APPS_SCRIPT_URL і GOOGLE_CLIENT_ID у index.html.');
+        setStatus(t().statusConfigMissing);
         populateWalkerFilter();
         renderFilteredTrails();
         return;
@@ -1418,7 +1817,7 @@
         const resp = await fetch(APP_CONFIG.APPS_SCRIPT_URL + '?' + qs.toString());
         const data = await resp.json();
         if (!data.ok) {
-          setStatus(data.error || 'Помилка завантаження');
+          setStatus(data.error || t().statusLoadError);
           return;
         }
         state.trails = data.trails || [];
@@ -1429,10 +1828,11 @@
         renderFilteredTrails();
         playTrailsAnimation(getVisibleTrails());
       } catch (_) {
-        setStatus('Помилка з’єднання з Google Apps Script.');
+        setStatus(t().statusNetError);
       }
     }
 
+    applyLanguageUI();
     syncLockScreen(false);
   </script>
 </body>
